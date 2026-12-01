@@ -297,6 +297,37 @@ function initContentWindow(DATA, loadSnap) {
       }),
       photos: r.isCat ? (v.tile ? [v.tile] : []) : (v.photos || []), category: r.isCat };
   }
+  // Широка таблиця (вибір користувача з макета 01.12.2026 → HISTORY п. 66): слова не рвуться, а
+  // таблиця, що не вміщається в половину вікна, гортається вбік. Смуга прокрутки — окремий
+  // елемент, прилиплий до низу колонки: власна смуга таблиці на тисячі пікселів заввишки була б
+  // десь далеко внизу. Однакові за порядком таблиці «Було» і «Стало» гортаються разом.
+  function wrapTables(docs) {
+    var sets = docs.map(function (d) {
+      var res = [];
+      Array.prototype.forEach.call(d.querySelectorAll('.desc-html table'), function (t) {
+        if (t.parentElement.closest('table')) return;
+        var box = document.createElement('div'), tw = document.createElement('div'), bar = document.createElement('div'), inner = document.createElement('i');
+        box.className = 'mg-tbox'; tw.className = 'mg-tw'; bar.className = 'mg-hs';
+        bar.appendChild(inner);
+        t.replaceWith(box); tw.appendChild(t); box.appendChild(tw); box.appendChild(bar);
+        // Ширина міняється з розміром вікна, показом вкладки й завантаженням картинок у клітинках.
+        var ro = new ResizeObserver(function () {
+          box.classList.toggle('over', tw.scrollWidth > tw.clientWidth + 1);
+          inner.style.width = tw.scrollWidth + 'px';
+        });
+        ro.observe(tw); ro.observe(t);
+        res.push([tw, bar]);
+      });
+      return res;
+    });
+    for (var i = 0; i < Math.max(sets[0].length, sets[1].length); i++) (function (all) {
+      all.forEach(function (el) {
+        el.addEventListener('scroll', function () {
+          all.forEach(function (x) { if (x !== el && Math.abs(x.scrollLeft - el.scrollLeft) > 1) x.scrollLeft = el.scrollLeft; });
+        }, { passive: true });
+      });
+    })((sets[0][i] || []).concat(sets[1][i] || []));
+  }
   function docEl(v, r, f) {
     var d = document.createElement('div'), dd = toDesc(v, r, f);
     d.className = 'mg-doc';
@@ -703,6 +734,7 @@ function initContentWindow(DATA, loadSnap) {
     var cl = scroll.querySelector('#mg-l'), cr = scroll.querySelector('#mg-r');
     cl.appendChild(dA); cr.appendChild(dB);
     guard(dA); guard(dB);
+    wrapTables([dA, dB]);
     st = { docs: [dA, dB], cols: [cl, cr], ids: runIds([dA, dB]), at: -1, dates: dates, pairs: pairs, to: -1, quiet: 0 };
     [cl, cr].forEach(function (c, k) { c.addEventListener('scroll', function () { syncScroll(k); }, { passive: true }); });
     var first = names.filter(function (n) { return paneRuns([dA, dB], n); })[0];
@@ -1409,6 +1441,13 @@ html, body { height: auto; overflow: visible; }
 .mg-legend .lg.chg { background: color-mix(in srgb, var(--mk-chg) 38%, transparent); }
 .mg-legend .lg.mov { background: color-mix(in srgb, var(--mk-mov) 38%, transparent); }
 .mg-doc .desc-text img.desc-img { max-height: 260px; width: auto; }
+/* Широка таблиця: слова цілі, прокрутка вбік смугою .mg-hs (wrapTables → H66). bottom: -24px — нижній відступ .mg-col. */
+.mg-doc .desc-html td, .mg-doc .desc-html th { overflow-wrap: break-word; }
+.mg-tw { overflow-x: auto; scrollbar-width: none; }
+.mg-tw::-webkit-scrollbar { display: none; }
+.mg-hs { display: none; }
+.mg-tbox.over > .mg-hs { display: block; position: sticky; bottom: -24px; z-index: 2; overflow-x: auto; height: 16px; background: var(--bg-white); }
+.mg-hs > i { display: block; height: 1px; }
 .mg-doc li.mk { padding-left: 6px; margin-left: -6px; border-radius: 4px; }
 .mg-doc .desc-attrs td:first-child, .mg-doc .desc-facts td:first-child { padding-left: 8px; }
 .mg-doc .desc-pane:has(.mk, .mkw, .mk-gap, .mkb) .desc-text > *:not(.mkb):not(:has(.mk, .mkw, .mk-gap, .mkb)),

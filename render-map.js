@@ -945,6 +945,13 @@ function nameHtml(p, inner) {
 }
 // Колонка «Перейти на сайт» ↗ у таблицях товарів (вибір користувача з макета 18.10.2026): назва тепер
 // відкриває «Опис», а на сайт — як у підкатегорій і шапки категорії.
+// Категорія товару в результатах пошуку — посилання на її вузол мапи з підсвіткою товару
+// (→ HISTORY п. 67). До 01.12.2026 вело на корінь розділу 1 рівня. p — запис search-index.json.
+function catHtml(p, inner) {
+  var id = p.desc ? '&p=' + p.desc : '';
+  return '<a href="' + escapeAttr(p.topId + '_map.html#cat=' + p.categoryId + id) + '" class="cat-found-badge" data-map-go data-tip="Відкрити категорію на мапі' +
+    (id ? ' й підсвітити цей товар' : '') + '">📁 ' + inner + '</a>';
+}
 function siteTh() { return '<th class="col-site">Перейти на сайт</th>'; }
 function siteTd(p) { return '<td class="col-site">' + (p.url ? '<a href="' + escapeAttr(p.url) + '" class="link-site" target="_blank" rel="noopener">↗</a>' : '') + '</td>'; }
 
@@ -1115,7 +1122,7 @@ function descFillHtml(slot, html) {
 // перемальовуються) завантажує desc/<id>.json і показує його. Закриття ✕, Esc і
 // клік поза вікном — setupModalOverlay. Top-level: потрібне й map.html.
 // «📄 Опис» на картці супутнього товару відкриває той товар у цьому ж
-// вікні, «← Назад» повертає (стек скидається, коли вікно відкривають заново).
+// вікні, «← Назад» повертає на ту саму вкладку й місце (стек скидається, коли вікно відкривають заново).
 // Фото на весь екран — свій шар поверх вікна: Esc і клік поза фото закривають лише
 // його (слухач у фазі захоплення, раніше за Esc вікна), ← → гортають.
 // opts (необов'язково; сторінка змін, build-reports.js): base — шлях до кореня сайту
@@ -1185,26 +1192,26 @@ function initDescriptions(opts) {
     if (t) { showPhoto(t.hasAttribute('data-lb-i') ? +t.getAttribute('data-lb-i') : pi + +t.getAttribute('data-lb-step')); return; }
     if (e.target.closest('.desc-lb-close') || !e.target.closest('img')) closeLightbox();
   });
+  function selectTab(name) {
+    body.querySelectorAll('[data-desc-tab]').forEach(function (b) {
+      var on = b.getAttribute('data-desc-tab') === name;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    body.querySelectorAll('[data-desc-pane]').forEach(function (p) { p.hidden = p.getAttribute('data-desc-pane') !== name; });
+  }
   body.addEventListener('click', function (e) {
     var tab = e.target.closest('[data-desc-tab]');
-    if (tab) {
-      var name = tab.getAttribute('data-desc-tab');
-      body.querySelectorAll('[data-desc-tab]').forEach(function (b) {
-        var on = b === tab;
-        b.classList.toggle('on', on);
-        b.setAttribute('aria-selected', on ? 'true' : 'false');
-      });
-      body.querySelectorAll('[data-desc-pane]').forEach(function (p) { p.hidden = p.getAttribute('data-desc-pane') !== name; });
-      return;
-    }
+    if (tab) { selectTab(tab.getAttribute('data-desc-tab')); return; }
     var g = e.target.closest('[data-gal-i], [data-gal-step]');
     if (g) { showPhoto(g.hasAttribute('data-gal-i') ? +g.getAttribute('data-gal-i') : pi + +g.getAttribute('data-gal-step')); return; }
     if (e.target.closest('[data-gal-open]')) { openLightbox(); return; }
     // Картка розділу веде на мапу: вікно закривається, щоб було видно вузол.
     if (e.target.closest('[data-desc-go]')) { overlay.classList.remove('open'); return; }
-    if (e.target.closest('[data-desc-back]')) { var prev = stack.pop(); if (prev) show(prev); }
+    if (e.target.closest('[data-desc-back]')) { var prev = stack.pop(); if (prev) show(prev.id, prev); }
   });
-  function show(id) {
+  // at — куди повернутись за «← Назад»: вкладка й прокрутка, з яких пішли (інакше перша вкладка).
+  function show(id, at) {
     current = id;
     title.textContent = 'Опис товару';
     code.textContent = '';
@@ -1230,7 +1237,8 @@ function initDescriptions(opts) {
         var h = a.getAttribute('href');
         if (h && !/^(https?:|#|\/|\.\.\/)/.test(h)) a.setAttribute('href', base + h);
       });
-      body.scrollTop = 0;
+      if (at && at.tab) selectTab(at.tab);
+      body.scrollTop = at ? at.scroll : 0;
       var own = opts.onShow && opts.onShow(id, d, body);
       if (!d.category && !own) descHistoryLink(id);
     }).catch(function () {
@@ -1269,7 +1277,8 @@ function initDescriptions(opts) {
     var tip = document.getElementById('custom-tooltip');
     if (tip) tip.classList.remove('visible');
     if (overlay.classList.contains('open') && overlay.contains(btn)) {
-      if (current && current !== id) stack.push(current);
+      var on = body.querySelector('.desc-tab.on');
+      if (current && current !== id) stack.push({ id: current, tab: on && on.getAttribute('data-desc-tab'), scroll: body.scrollTop });
     } else {
       stack = [];
       overlay.classList.add('open');
@@ -1906,7 +1915,7 @@ function descResultsHtml(desc, q, byId, sortMode) {
           '<td class="col-code"><span class="item-code">' + esc(p.code || '') + '</span></td>' +
           '<td class="col-name">' + nameHtml(p, esc(p.name)) +
           '<div class="desc-snip"><span class="desc-snip-where">' + (x.r.where === 'attrs' ? 'Характеристики' : 'Опис') + ':</span> ' + snippet(x.r.line, x.r.at) + '</div></td>' +
-          '<td class="col-cat"><a href="' + escapeAttr(p.topId + '_map.html#cat=' + p.categoryId + '&p=' + x.r.id) + '" class="cat-found-badge" data-map-go data-tip="Відкрити категорію на мапі й підсвітити цей товар">📁 ' + esc(p.categoryName) + '</a></td>' +
+          '<td class="col-cat">' + catHtml(p, esc(p.categoryName)) + '</td>' +
           '<td class="col-avail"><span class="stock-badge ' + (isYes ? 'yes' : 'no') + '">' + esc(p.availability || ' ') + '</span></td>' + siteTd(p) + '</tr>';
       }).join('') + '</tbody></table></div></div>';
   }
@@ -2014,7 +2023,7 @@ function initSiteSearch() {
         '<tr><td class="col-n">' + (idx + 1) + '</td>' +
         '<td class="col-code"><span class="item-code">' + highlightMatch(p.code || '', hq) + '</span></td>' +
         '<td class="col-name">' + nameHtml(p, highlightMatch(p.name, hq)) + '</td>' +
-        '<td class="col-cat"><a href="' + escapeAttr(p.topId) + '_map.html" class="cat-found-badge" data-tip="Відкрити мапу цієї категорії">📁 ' + highlightMatch(p.categoryName, hq) + '</a></td>' +
+        '<td class="col-cat">' + catHtml(p, highlightMatch(p.categoryName, hq)) + '</td>' +
         '<td class="col-avail"><span class="stock-badge ' + (isYes ? 'yes' : 'no') + '">' + escapeHtml(p.availability || ' ') + '</span></td>' + siteTd(p) +
         '</tr>'
       );
@@ -2440,9 +2449,8 @@ function initCatalogMap(CATALOG_DATA) {
 
   // isLocal=true — товар цієї категорії (allProductsList): клік по категорії
   // робить jump у межах цієї самої сторінки, як і раніше. isLocal=false —
-  // товар з іншої категорії 1 рівня (search-index.json): клік відкриває
-  // <topId>_map.html, як на map.html — переходу до вузла на
-  // чужій сторінці мапа не підтримує.
+  // товар з іншої категорії 1 рівня (search-index.json): клік відкриває його
+  // категорію на мапі того розділу (catHtml), як на map.html.
   function buildResultsSection(title, matches, query, isLocal) {
     var section = document.createElement('div');
     section.className = 'section-block';
@@ -2458,7 +2466,7 @@ function initCatalogMap(CATALOG_DATA) {
       var isYes = isAvailableProduct(p);
       var categoryCell = isLocal
         ? '<a href="#" class="cat-found-badge" data-node-id="' + escapeAttr(p.nodeId) + '" data-tip="Перейти до розділу в каталозі">📁 ' + highlightMatch(p.nodeName, query) + '</a>'
-        : '<a href="' + escapeAttr(p.topId) + '_map.html" class="cat-found-badge" data-tip="Відкрити мапу цієї категорії">📁 ' + highlightMatch(p.categoryName, query) + '</a>';
+        : catHtml(p, highlightMatch(p.categoryName, query));
       return (
         '<tr><td class="col-n">' + (idx + 1) + '</td>' +
         '<td class="col-code"><span class="item-code">' + highlightMatch(p.code || '', query) + '</span></td>' +
@@ -2748,7 +2756,7 @@ function initCatalogMap(CATALOG_DATA) {
 const COMMON_CSS_FILE = path.join(OUTPUT_DIR, 'map-common.css');
 const COMMON_JS_FILE = path.join(OUTPUT_DIR, 'map-common.js');
 fs.writeFileSync(COMMON_CSS_FILE, css.trim() + '\n', 'utf-8');
-fs.writeFileSync(COMMON_JS_FILE, [initThemeToggle, setupModalOverlay, nameHtml, siteTh, siteTd, descBodyHtml, descFillHtml, initDescriptions, setupTooltips, initHelpWindow, initNarrowGuard, searchPrep, searchWords, compileSearch, searchTermScore, filterProducts, searchPreps, searchVocab, searchLayoutSwap, searchFuzzyWords, searchProducts, searchNoteHtml, highlightMatch, sortByAvailability, availSortTh, descSearchLoad, searchDescriptions, searchWithDescriptions, descResultsHtml, escapeAttr, initSiteSearch, initCatalogMap]
+fs.writeFileSync(COMMON_JS_FILE, [initThemeToggle, setupModalOverlay, nameHtml, catHtml, siteTh, siteTd, descBodyHtml, descFillHtml, initDescriptions, setupTooltips, initHelpWindow, initNarrowGuard, searchPrep, searchWords, compileSearch, searchTermScore, filterProducts, searchPreps, searchVocab, searchLayoutSwap, searchFuzzyWords, searchProducts, searchNoteHtml, highlightMatch, sortByAvailability, availSortTh, descSearchLoad, searchDescriptions, searchWithDescriptions, descResultsHtml, escapeAttr, initSiteSearch, initCatalogMap]
   .map(fn => fn.toString()).join('\n\n') + '\n', 'utf-8');
 writeLogos(OUTPUT_DIR);
 // Версію рахуємо ПІСЛЯ запису обох файлів: посилання має відповідати щойно
