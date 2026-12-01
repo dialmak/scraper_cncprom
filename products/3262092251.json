@@ -1,8 +1,8 @@
 {
   "id": "3262092251",
-  "name": "Цифровий терморегулятор 10 A, 250 В AC, RC-316M, з датчиком NTC",
+  "name": "Цифровий терморегулятор 12 В, RC-316M, з датчиком NTC",
   "sku": "05-286",
-  "url": "https://cncprom.ua/ua/p3262092251-tsifrovoj-termoregulyator-250.html",
+  "url": "https://cncprom.ua/ua/p3262092251-tsifrovoj-termoregulyator-316m.html",
   "attrs": [
     ["Вид терморегулятора", "Електронний"],
     ["Максимальна сила струму", "10 А"],
@@ -20,11 +20,11 @@
   ],
   "specs": [],
   "photos": [
-    "https://images.prom.ua/7897076744_tsifrovij-termoregulyator-10.jpg",
-    "https://images.prom.ua/7899736536_tsifrovij-termoregulyator-10.jpg",
-    "https://images.prom.ua/7876337074_tsifrovij-termoregulyator-10.jpg",
-    "https://images.prom.ua/7876549423_tsifrovij-termoregulyator-10.jpg",
-    "https://images.prom.ua/7876337230_tsifrovij-termoregulyator-10.jpg"
+    "https://images.prom.ua/7897076744_tsifrovij-termoregulyator-12.jpg",
+    "https://images.prom.ua/7899736536_tsifrovij-termoregulyator-12.jpg",
+    "https://images.prom.ua/7876337074_tsifrovij-termoregulyator-12.jpg",
+    "https://images.prom.ua/7876549423_tsifrovij-termoregulyator-12.jpg",
+    "https://images.prom.ua/7876337230_tsifrovij-termoregulyator-12.jpg"
   ],
   "accessories": []
 }
