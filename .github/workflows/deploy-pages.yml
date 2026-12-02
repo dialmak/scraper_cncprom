@@ -16,12 +16,19 @@ name: Скрапінг та перебудова сайту
 # worktree (створює її як orphan при першому запуску), пише туди сьогоднішній
 # знімок (generate-snapshot.js) і файли товарів та категорій (products/, categories/) і комітить/пушить
 # лише їх у `data` — output/ це не зачіпає.
+#
+# З 02.12.2026 нічний прогін запускає Google Apps Script користувача (тригер о
+# 01:00–02:00 за Києвом, workflow_dispatch через API): розклад GitHub приходив
+# на 4–13 годин пізніше, а 01.12 і 02.12 не прийшов до ранку. Розклад тут —
+# лише запасний: job backup-check завершує його, якщо знімок за сьогодні вже є
+# або інший прогін цього workflow ще йде (→ HISTORY п. 68).
 on:
   schedule:
+    # 01:18 UTC = 03:18 за Києвом узимку, 04:18 улітку: після тригера Google.
     # cron-хвилина навмисно не кругла (не :00) — на круглих позначках GitHub
     # Actions відомо затримує/пропускає заплановані прогони через перевантаження
-    # черги. DST теж не враховується — Києву відповідає інша година взимку.
-    - cron: '18 20 * * *'
+    # черги.
+    - cron: '18 1 * * *'
   workflow_dispatch: # ручний запуск з вкладки Actions
     inputs:
       scrape:
@@ -46,7 +53,41 @@ permissions:
   contents: write
 
 jobs:
+  # Лише для запуску за розкладом (запасного): чи він ще потрібен. Без
+  # concurrency — не чекає в черзі за прогоном, що вже йде, а одразу виходить.
+  # Збій самої перевірки (API) — go порожнє, і прогін іде: краще зайвий
+  # скрапінг, ніж ніч без знімка.
+  backup-check:
+    if: ${{ github.event_name == 'schedule' }}
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      go: ${{ steps.check.outputs.go }}
+    steps:
+      - name: Чи потрібен запасний прогін
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          d=$(date -u +%F)
+          if gh api "repos/$GITHUB_REPOSITORY/contents/snapshots/$d.json?ref=data" --silent 2>/dev/null; then
+            echo "::notice::Знімок за $d уже є, запасний прогін не потрібен"
+            echo "go=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          busy=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/deploy-pages.yml/runs?per_page=20" --jq "[.workflow_runs[] | select(.id != $GITHUB_RUN_ID and .status != \"completed\")][0].id // empty") || busy=
+          if [ -n "$busy" ]; then
+            echo "::notice::Прогін $busy ще йде, запасний не потрібен"
+            echo "go=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          echo "Знімка за $d немає й інший прогін не йде: скрапінг"
+          echo "go=true" >> "$GITHUB_OUTPUT"
+
   scrape-and-build:
+    needs: backup-check
+    # backup-check пропущено (не розклад) чи впав — go порожнє, прогін іде.
+    if: ${{ !cancelled() && needs.backup-check.outputs.go != 'false' }}
     runs-on: ubuntu-latest
     # Не даємо двом прогонам публікувати одночасно (нічний за розкладом міг
     # накластися на ручний запуск чи на «Перебудувати сайт») — другий чекає.
@@ -99,8 +140,12 @@ jobs:
         # може й перетнути, залежно від затримки черги. Тоді два сусідні
         # нічні прогони записались би в один і той самий snapshots/<дата>.json,
         # і один з них мовчки зник би — разом з можливістю порівняти дні.
+        #
+        # Запасний прогін за розкладом (01:18 UTC) — завжди сьогоднішня дата UTC:
+        # якщо GitHub запізниться за 12:00 UTC, «+1 день» дав би знімку завтрашню
+        # дату, а сьогоднішній день лишився б без знімка.
         run: |
-          if [ "$(date -u +%H)" -ge 12 ]; then d=$(date -u -d '+1 day' +%F); else d=$(date -u +%F); fi
+          if [ "$GITHUB_EVENT_NAME" != schedule ] && [ "$(date -u +%H)" -ge 12 ]; then d=$(date -u -d '+1 day' +%F); else d=$(date -u +%F); fi
           echo "SNAPSHOT_DATE=$d" >> "$GITHUB_ENV"
           echo "Знімок цього прогону буде датовано $d"
 
