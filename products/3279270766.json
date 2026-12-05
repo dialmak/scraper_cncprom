@@ -1,0 +1,24 @@
+{
+  "id": "3279270766",
+  "name": "Програмоване тижневе реле часу CN101A 12 В AC/DC",
+  "sku": "03-290",
+  "url": "https://cncprom.ua/ua/p3279270766-programmiruemoe-nedelnoe-rele.html",
+  "attrs": [
+    ["Максимальний струм комутації", "16 А"],
+    ["Номінальна робоча напруга змінного струму", "12 В"],
+    ["Номінальна робоча напруга постійного струму", "12 В"],
+    ["Мінімальна робоча температура", "-10 град."],
+    ["Максимальна робоча температура", "40 град."],
+    ["Довжина", "60 мм"],
+    ["Висота", "60 мм"],
+    ["Ширина", "30 мм"]
+  ],
+  "specs": [
+    ["Технічна-інструкція-тижневого-таймера.pdf", "https://storage.ua.prom.st/3534873_tehnichna_instruktsiya_tizhnevogo_tajmera.pdf"]
+  ],
+  "photos": [
+    "https://images.prom.ua/7899804414_programovane-tizhneve-rele.jpg",
+    "https://images.prom.ua/7899804555_programovane-tizhneve-rele.jpg"
+  ],
+  "accessories": []
+}

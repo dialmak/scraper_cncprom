@@ -1,10 +1,21 @@
 {
   "id": "3278127434",
-  "name": "Потенціометр B502=5K NEW",
+  "name": "Потенціометр 5 кОм RV24YN20S B502",
   "sku": "01-060",
-  "url": "https://cncprom.ua/ua/p3278127434-potentsiometr-b5025k-new.html",
-  "attrs": [],
-  "specs": [],
-  "photos": [],
+  "url": "https://cncprom.ua/ua/p3278127434-potentsiometr-kom-rv24yn20s.html",
+  "attrs": [
+    ["Тип резистора", "Потенціометр"],
+    ["Номінальна потужність", "3 Вт"],
+    ["Вага", "14 г"],
+    ["Стан", "Новий"]
+  ],
+  "specs": [
+    ["Посібник користувача.pdf", "https://storage.ua.prom.st/3542832_posibnik_koristuvacha.pdf"]
+  ],
+  "photos": [
+    "https://images.prom.ua/7920928452_potentsiometr-5-kom.jpg",
+    "https://images.prom.ua/7917396384_potentsiometr-5-kom.jpg",
+    "https://images.prom.ua/7917396836_potentsiometr-5-kom.jpg"
+  ],
   "accessories": []
 }

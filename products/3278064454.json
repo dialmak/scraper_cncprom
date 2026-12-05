@@ -1,10 +1,19 @@
 {
   "id": "3278064454",
-  "name": "Фітинг цанговий  Г-подібний PL4-M3 NEW",
+  "name": "Фітинг цанговий PL4-M3 Г-подібний, з різьбою M3 та отвором для трубки 4 мм (перехідник)",
   "sku": "08-238",
-  "url": "https://cncprom.ua/ua/p3278064454-fiting-tsangovyj-obraznyj.html",
-  "attrs": [],
+  "url": "https://cncprom.ua/ua/p3278064454-fiting-tsangovyj-pl4.html",
+  "attrs": [
+    ["Зовнішня різьба", "M3"],
+    ["Максимальний робочий тиск", "1 МПа"],
+    ["Вага", "0.003 кг"]
+  ],
   "specs": [],
-  "photos": [],
+  "photos": [
+    "https://images.prom.ua/7908072883_fiting-tsangovij-pl4-m3.jpg",
+    "https://images.prom.ua/7908072951_fiting-tsangovij-pl4-m3.jpg",
+    "https://images.prom.ua/7908072996_fiting-tsangovij-pl4-m3.jpg",
+    "https://images.prom.ua/7908073054_fiting-tsangovij-pl4-m3.jpg"
+  ],
   "accessories": []
 }

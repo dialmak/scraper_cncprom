@@ -1,10 +1,26 @@
 {
   "id": "3278127432",
-  "name": "Потенціометр B102=1K NEW",
+  "name": "Потенціометр 1 кОм RV24YN20S B102",
   "sku": "01-059",
-  "url": "https://cncprom.ua/ua/p3278127432-potentsiometr-b1021k-new.html",
-  "attrs": [],
-  "specs": [],
-  "photos": [],
+  "url": "https://cncprom.ua/ua/p3278127432-potentsiometr-kom-rv24yn20s.html",
+  "attrs": [
+    ["Тип резистора", "Потенціометр"],
+    ["Опір", "1000 Ом"],
+    ["Номінальна потужність", "3 Вт"],
+    ["Мінімальна робоча температура", "-10 град."],
+    ["Максимальна робоча температура", "85 град."],
+    ["Діаметр", "24.5 мм"],
+    ["Довжина", "33.5 мм"],
+    ["Вага", "14 г"],
+    ["Стан", "Новий"]
+  ],
+  "specs": [
+    ["Посібник користувача.pdf", "https://storage.ua.prom.st/3542822_posibnik_koristuvacha.pdf"]
+  ],
+  "photos": [
+    "https://images.prom.ua/7917395768_potentsiometr-1-kom.jpg",
+    "https://images.prom.ua/7917396384_potentsiometr-1-kom.jpg",
+    "https://images.prom.ua/7917396836_potentsiometr-1-kom.jpg"
+  ],
   "accessories": []
 }

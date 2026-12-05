@@ -1,0 +1,22 @@
+{
+  "id": "3261925683",
+  "name": "Контролер крокового двигуна 12–24 В DC, 0,75–3,0 А, D165009",
+  "sku": "05-276",
+  "url": "https://cncprom.ua/ua/p3261925683-kontroler-krokovogo-dviguna.html",
+  "attrs": [
+    ["Стан", "Новий"],
+    ["Напруга живлення:", "12–24 В постійного струму"],
+    ["Вихідний струм:", "0,75 / 1,5 / 2,0 / 3,0 А"],
+    ["Діапазони швидкості обертання:", "1–67 / 2–134 / 4–250 / 15–1000 об/хв"],
+    ["Довжина", "85 мм"],
+    ["Ширина", "71 мм"],
+    ["Висота", "24 мм"]
+  ],
+  "specs": [],
+  "photos": [
+    "https://images.prom.ua/7921270492_kontroler-krokovogo-dviguna.jpg",
+    "https://images.prom.ua/7921197979_kontroler-krokovogo-dviguna.jpg",
+    "https://images.prom.ua/7921273112_kontroler-krokovogo-dviguna.jpg"
+  ],
+  "accessories": []
+}
