@@ -20,6 +20,9 @@
 // lib/media.js). Помилку в самій адресі видно без запиту, її сюди не пишемо. Для сторінки
 // 401/403 — «не перевірено», а не «немає»: сайти з захистом від ботів так відповідають
 // скрипту, а покупцю сторінку показують. t — назва відео з YouTube (oEmbed).
+// Час обмежено (BUDGET_MS), а хостинг, що мовчить SILENT_STREAK разів поспіль, цієї ночі
+// більше не чекаємо (11–12.12.2026 ImgBB мовчав, і перевірка вибивала 5-годинний ліміт
+// прогону). Неперевірена адреса зберігає вчорашній запис: мовчання хостингу — не «немає».
 const fs = require('fs');
 const path = require('path');
 const { readCategoriesOrExit } = require('./lib/categories');
@@ -33,6 +36,8 @@ const PER_HOST = 6;      // одночасних запитів до одног�
 const PER_HOST_PROM = 12; // сервери Prom витримують більше
 const PER_HOST_RETRY = 2; // другий прохід — повільно: ImgBB під навантаженням не встигає відповісти
 const TOTAL = 32;        // одночасних запитів усього
+const BUDGET_MS = 20 * 60 * 1000; // уся перевірка; звичайна ніч — ~8 хв
+const SILENT_STREAK = 30; // стільки адрес поспіль без відповіді — хостинг мовчить
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128 Safari/537.36';
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -117,32 +122,58 @@ async function main() {
   try { prev = JSON.parse(fs.readFileSync(OUT, 'utf8')).results || {}; } catch (e) { /* перша перевірка */ }
 
   console.log(`Перевірка медіа: ${urls.size} різних адрес`);
+  // Мовчання — відповіді немає зовсім (timeout, обірване з'єднання), а не код сервера.
+  // Будь-яка відповідь хостингу обнуляє лічильник.
+  const deadline = started + BUDGET_MS;
+  const silentRun = new Map();  // хостинг → адрес поспіль без відповіді
+  const skipped = new Map();    // «хостинг: причина» → скільки адрес не перевірено
+  const isSilence = r => r.s === 'unk' && typeof r.c !== 'number';
+  const note = (url, r) => { const h = hostOf(url); silentRun.set(h, isSilence(r) ? (silentRun.get(h) || 0) + 1 : 0); };
+  const mustSkip = url => {
+    const h = hostOf(url);
+    const late = Date.now() >= deadline;
+    if (!late && (silentRun.get(h) || 0) < SILENT_STREAK) return false;
+    const k = h + (late ? ': вичерпано час' : ': хостинг не відповідав');
+    skipped.set(k, (skipped.get(k) || 0) + 1);
+    return true;
+  };
   // Перший прохід — швидкий, одна спроба на адресу.
   const first = new Map();
   const okHosts = new Set();
   const fast = makeLimiter(h => isPromHost(h) ? PER_HOST_PROM : PER_HOST);
   let done = 0;
   await Promise.all([...urls].map(([url, kind]) => fast(hostOf(url), async () => {
+    if (++done % 2000 === 0) console.log(`  ${done} / ${urls.size}`);
+    if (mustSkip(url)) return;
     const r = await probe(url, kind, TIMEOUT_MS);
     first.set(url, r);
+    note(url, r);
     if (r.s === 'ok') okHosts.add(hostOf(url));
-    if (++done % 2000 === 0) console.log(`  ${done} / ${urls.size}`);
   })));
   // Другий прохід — повільно й з довшим очікуванням, для всього, що не відкрилось.
   // Хостинг, який не відкрив жодного файлу й лише мовчить (ipic.su), не чекаємо
-  // вдруге: ще 100 очікувань по 30 с нічого не змінять.
+  // вдруге: ще 100 очікувань по 30 с нічого не змінять. Лічильник мовчання — наново.
   const again = [...first].filter(([url, r]) => r.s !== 'ok' && !(r.s === 'unk' && !okHosts.has(hostOf(url))));
   console.log(`  другий прохід: ${again.length} адрес`);
+  silentRun.clear();
   const slow = makeLimiter(() => PER_HOST_RETRY);
+  // Адреса, до якої другий прохід не дійшов, береться з учорашнього запису: одна швидка
+  // невдача без підтвердження — не доказ (так другий прохід і задуманий).
   await Promise.all(again.map(([url]) => slow(hostOf(url), async () => {
+    if (mustSkip(url)) { first.delete(url); return; }
     await sleep(1000);
-    first.set(url, await probe(url, urls.get(url), RETRY_TIMEOUT_MS));
+    const r = await probe(url, urls.get(url), RETRY_TIMEOUT_MS);
+    first.set(url, r);
+    note(url, r);
   })));
+  for (const [k, n] of skipped) console.log(`  не перевірено ${n} адрес на ${k}`);
 
   const results = {};
-  for (const [url, r] of first) {
-    const kind = urls.get(url);
+  for (const [url, kind] of urls) {
     const p = prev[url];
+    // Не перевірено цієї ночі — вчорашній запис як є; нової адреси — «не перевірено», n = 0.
+    if (!first.has(url)) { results[url] = p ? Object.assign({}, p, { k: kind }) : { k: kind, s: 'unk', c: 'skipped', n: 0 }; continue; }
+    const r = first.get(url);
     const bad = r.s !== 'ok';
     const rec = { k: kind, s: r.s, c: r.c, n: bad ? (p && p.n ? p.n + 1 : 1) : 0 };
     if (bad) rec.since = p && p.n ? p.since : checkedAt;
