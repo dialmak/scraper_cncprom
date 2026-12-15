@@ -16,11 +16,9 @@ on:
   workflow_dispatch:
 
 # Токен кроків, яких викликають, не може мати більше прав, ніж дав виклик:
-# публікація пушить у гілку site; actions: read — для job backup-check
-# (сам він тут пропускається, але права перевіряються для всіх job).
+# публікація пушить у гілку site.
 permissions:
   contents: write
-  actions: read
 
 jobs:
   rebuild:
