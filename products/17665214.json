@@ -1,8 +1,8 @@
 {
   "id": "17665214",
-  "name": "Інвертор (частотник) GT-4R0G-4, 4KW 380V три фази",
+  "name": "Інвертор 4 кВт, 380 В, трифазний вхід, GT-4R0G-4",
   "sku": "14-005",
-  "url": "https://cncprom.ua/ua/p17665214-invertor-chastotnik-4r0g.html",
+  "url": "https://cncprom.ua/ua/p17665214-invertor-kvt-380.html",
   "attrs": [
     ["Вхід фаз", "3 фази"],
     ["Вхідна частота", "48-63 Hz"],
@@ -23,12 +23,12 @@
     ["Налаштування інвертора серії GT для шпинделів та асинхронних двигунів 50 HZ.pdf", "https://storage.ua.prom.st/3453937_nalashtuvannya_invertora___ronnih_dviguniv_50_hz.pdf"]
   ],
   "photos": [
-    "https://images.prom.ua/830135636_invertor-chastotnik-gt-4r0g-4.jpg",
-    "https://images.prom.ua/830135701_invertor-chastotnik-gt-4r0g-4.jpg",
-    "https://images.prom.ua/830135703_invertor-chastotnik-gt-4r0g-4.jpg",
-    "https://images.prom.ua/830135738_invertor-chastotnik-gt-4r0g-4.jpg",
-    "https://images.prom.ua/830135762_invertor-chastotnik-gt-4r0g-4.jpg",
-    "https://images.prom.ua/830354140_invertor-chastotnik-gt-4r0g-4.jpg"
+    "https://images.prom.ua/830135636_invertor-4-kvt.jpg",
+    "https://images.prom.ua/830135701_invertor-4-kvt.jpg",
+    "https://images.prom.ua/830135703_invertor-4-kvt.jpg",
+    "https://images.prom.ua/830135738_invertor-4-kvt.jpg",
+    "https://images.prom.ua/830135762_invertor-4-kvt.jpg",
+    "https://images.prom.ua/830354140_invertor-4-kvt.jpg"
   ],
   "accessories": [
     "5082644"

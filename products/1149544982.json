@@ -1,8 +1,8 @@
 {
   "id": "1149544982",
-  "name": "Інвертор H100-1.5T4-1B, 1.5 kW, 2.7 A, 380 V",
+  "name": "Інвертор 1,5 кВт, 380 В, 2,7 А, H100-1.5T4-1B",
   "sku": "14-206",
-  "url": "https://cncprom.ua/ua/p1149544982-invertor-h100-15t4.html",
+  "url": "https://cncprom.ua/ua/p1149544982-invertor-kvt-380.html",
   "attrs": [
     ["Тип робочої величини", "Частота"],
     ["Номінальна вхідна напруга", "380 В"],
@@ -40,9 +40,9 @@
     ["Посібник користувача для інверторів серії H100 (ч.1).pdf", "https://storage.ua.prom.st/2370612_posibnik_koristuvacha_dly__oriv_seriyi_h100_ch.1.pdf"]
   ],
   "photos": [
-    "https://images.prom.ua/2293222972_invertor-h100-15t4-1b-15.jpg",
-    "https://images.prom.ua/2293223012_invertor-h100-15t4-1b-15.jpg",
-    "https://images.prom.ua/2293224550_invertor-h100-15t4-1b-15.jpg"
+    "https://images.prom.ua/2293222972_invertor-15-kvt.jpg",
+    "https://images.prom.ua/2293223012_invertor-15-kvt.jpg",
+    "https://images.prom.ua/2293224550_invertor-15-kvt.jpg"
   ],
   "accessories": [
     "463020718"

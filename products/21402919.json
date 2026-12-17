@@ -1,8 +1,8 @@
 {
   "id": "21402919",
-  "name": "Інвертор GT-5R5G-4, 5.5KW 13A 0-400Hz 380V три фази",
+  "name": "Інвертор 5,5 кВт, 380 В, 13 А, GT-5R5G-4",
   "sku": "14-006",
-  "url": "https://cncprom.ua/ua/p21402919-invertor-5r5g-55kw.html",
+  "url": "https://cncprom.ua/ua/p21402919-invertor-kvt-380.html",
   "attrs": [
     ["Вхідна напруга (В)", "380"],
     ["Потужність, Вт", "5500 Вт"],
@@ -17,13 +17,13 @@
     ["Налаштування інвертора серії GT для шпинделів та асинхронних двигунів 50 HZ.pdf", "https://storage.ua.prom.st/3453943_nalashtuvannya_invertora___ronnih_dviguniv_50_hz.pdf"]
   ],
   "photos": [
-    "https://images.prom.ua/830346129_invertor-gt-5r5g-4-55kw.jpg",
-    "https://images.prom.ua/830135701_invertor-gt-5r5g-4-55kw.jpg",
-    "https://images.prom.ua/830135703_invertor-gt-5r5g-4-55kw.jpg",
-    "https://images.prom.ua/830135738_invertor-gt-5r5g-4-55kw.jpg",
-    "https://images.prom.ua/830346133_invertor-gt-5r5g-4-55kw.jpg",
-    "https://images.prom.ua/830135762_invertor-gt-5r5g-4-55kw.jpg",
-    "https://images.prom.ua/12800437_invertor-gt-5r5g-4-55kw.jpg"
+    "https://images.prom.ua/830346129_invertor-55-kvt.jpg",
+    "https://images.prom.ua/830135701_invertor-55-kvt.jpg",
+    "https://images.prom.ua/830135703_invertor-55-kvt.jpg",
+    "https://images.prom.ua/830135738_invertor-55-kvt.jpg",
+    "https://images.prom.ua/830346133_invertor-55-kvt.jpg",
+    "https://images.prom.ua/830135762_invertor-55-kvt.jpg",
+    "https://images.prom.ua/12800437_invertor-55-kvt.jpg"
   ],
   "accessories": []
 }
