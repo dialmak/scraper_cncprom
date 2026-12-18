@@ -1,17 +1,18 @@
 {
   "id": "4084817",
-  "name": "Контролер крокового двигуна TOSHIBA TB6560AHQ",
+  "name": "Мікросхема драйвера крокового двигуна TOSHIBA TB6560AHQ, до 3 А на фазу",
   "sku": "03-008",
-  "url": "https://cncprom.ua/ua/p4084817-kontroller-shagovogo-dvigatelya.html",
+  "url": "https://cncprom.ua/ua/p4084817-mikroshema-drajvera-shagovogo.html",
   "attrs": [],
   "specs": [
+    ["TB6560AHQ_посібник користувача.pdf", "https://my.prom.ua/media/files/3576013_tb6560ahq_posibnik_koristuvacha.pdf"],
     ["Мануал.pdf", "https://storage.ua.prom.st/3096236_manual.pdf"]
   ],
   "photos": [
-    "https://images.prom.ua/6846448720_kontroler-krokovogo-dviguna.jpg",
-    "https://images.prom.ua/6846448721_kontroler-krokovogo-dviguna.jpg",
-    "https://images.prom.ua/6846448722_kontroler-krokovogo-dviguna.jpg",
-    "https://images.prom.ua/6846460566_kontroler-krokovogo-dviguna.jpg"
+    "https://images.prom.ua/6846448720_mikroshema-drajvera-krokovogo.jpg",
+    "https://images.prom.ua/6846448721_mikroshema-drajvera-krokovogo.jpg",
+    "https://images.prom.ua/6846448722_mikroshema-drajvera-krokovogo.jpg",
+    "https://images.prom.ua/6846460566_mikroshema-drajvera-krokovogo.jpg"
   ],
   "accessories": []
 }

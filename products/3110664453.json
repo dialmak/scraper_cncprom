@@ -1,0 +1,27 @@
+{
+  "id": "3110664453",
+  "name": "Автоматичний перемикач резерву GCQ4-125 (АВР /ATS) 125A, 4P, 220V",
+  "sku": "HP09-027",
+  "url": "https://cncprom.ua/ua/p3110664453-avtomaticheskij-pereklyuchatel-rezerva.html",
+  "attrs": [
+    ["Матеріал корпусу", "Пластик"],
+    ["Тип монтажу", "На DIN рейку"],
+    ["Вага", "0.8 кг"],
+    ["Номінальний струм", "125 А"],
+    ["Кількість полюсів", "4 шт."],
+    ["Тип спрацьовування ПЗВ", "Електромеханічний"],
+    ["Часострумові характеристики", "AC"],
+    ["Умови використання", "В"],
+    ["Довжина", "141 мм"],
+    ["Висота", "76 мм"],
+    ["Ширина", "100 мм"]
+  ],
+  "specs": [],
+  "photos": [
+    "https://images.prom.ua/7944138707_avtomatichnij-peremikach-rezervu.jpg",
+    "https://images.prom.ua/7944139033_avtomatichnij-peremikach-rezervu.jpg",
+    "https://images.prom.ua/7944139274_avtomatichnij-peremikach-rezervu.jpg",
+    "https://images.prom.ua/7944139492_avtomatichnij-peremikach-rezervu.jpg"
+  ],
+  "accessories": []
+}

@@ -1,8 +1,8 @@
 {
   "id": "5080111",
-  "name": "Інвертор ЧПК HY02D223B (VFD) 2.2 KW 11A 220-250V",
+  "name": "Інвертор 2,2 кВт, 220 В, 11 А, HY02D223B",
   "sku": "14-002",
-  "url": "https://cncprom.ua/ua/p5080111-invertor-chpu-hy02d223b.html",
+  "url": "https://cncprom.ua/ua/p5080111-invertor-kvt-220.html",
   "attrs": [
     ["Вхід фаз", "1 або 3"],
     ["Вхідна частота", "48-63 Hz"],
@@ -20,12 +20,12 @@
     ["Huanyang VFD Inverter Manual (ENG).pdf", "https://storage.ua.prom.st/2370563_huanyang_vfd_inverter_manual_eng.pdf"]
   ],
   "photos": [
-    "https://images.prom.ua/854947907_invertor-chpk-hy02d223b.jpg",
-    "https://images.prom.ua/854947917_invertor-chpk-hy02d223b.jpg",
-    "https://images.prom.ua/848421984_invertor-chpk-hy02d223b.jpg",
-    "https://images.prom.ua/854947978_invertor-chpk-hy02d223b.jpg",
-    "https://images.prom.ua/848421996_invertor-chpk-hy02d223b.jpg",
-    "https://images.prom.ua/2613124676_invertor-chpk-hy02d223b.jpg"
+    "https://images.prom.ua/854947907_invertor-22-kvt.jpg",
+    "https://images.prom.ua/854947917_invertor-22-kvt.jpg",
+    "https://images.prom.ua/848421984_invertor-22-kvt.jpg",
+    "https://images.prom.ua/854947978_invertor-22-kvt.jpg",
+    "https://images.prom.ua/848421996_invertor-22-kvt.jpg",
+    "https://images.prom.ua/2613124676_invertor-22-kvt.jpg"
   ],
   "accessories": [
     "12387200"

@@ -1,8 +1,8 @@
 {
   "id": "5080126",
-  "name": "Інвертор (VFD) HY03D023B, 3KW 13А 220-250V",
+  "name": "Інвертор 3 кВт, 220 В, 13 А, HY03D023B",
   "sku": "14-003",
-  "url": "https://cncprom.ua/ua/p5080126-invertor-hy03d023b-3kw.html",
+  "url": "https://cncprom.ua/ua/p5080126-invertor-kvt-220.html",
   "attrs": [
     ["Вхід фаз", "1 або 3"],
     ["Вхідна частота", "48-63 Hz"],
@@ -19,12 +19,12 @@
     ["Huanyang VFD Inverter Manual (ENG).pdf", "https://storage.ua.prom.st/2370551_huanyang_vfd_inverter_manual_eng.pdf"]
   ],
   "photos": [
-    "https://images.prom.ua/848522039_invertor-vfd-hy03d023b.jpg",
-    "https://images.prom.ua/848522055_invertor-vfd-hy03d023b.jpg",
-    "https://images.prom.ua/848522100_invertor-vfd-hy03d023b.jpg",
-    "https://images.prom.ua/848522125_invertor-vfd-hy03d023b.jpg",
-    "https://images.prom.ua/848522167_invertor-vfd-hy03d023b.jpg",
-    "https://images.prom.ua/2613124676_invertor-vfd-hy03d023b.jpg"
+    "https://images.prom.ua/848522039_invertor-3-kvt.jpg",
+    "https://images.prom.ua/848522055_invertor-3-kvt.jpg",
+    "https://images.prom.ua/848522100_invertor-3-kvt.jpg",
+    "https://images.prom.ua/848522125_invertor-3-kvt.jpg",
+    "https://images.prom.ua/848522167_invertor-3-kvt.jpg",
+    "https://images.prom.ua/2613124676_invertor-3-kvt.jpg"
   ],
   "accessories": [
     "5079783"

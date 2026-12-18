@@ -1,8 +1,8 @@
 {
   "id": "580369673",
-  "name": "Інвертор (VFD) HY03D043B, 3KW 8А 380V три фази",
+  "name": "Інвертор 3 кВт, 380 В, 8 А, HY03D043B",
   "sku": "14-011",
-  "url": "https://cncprom.ua/ua/p580369673-invertor-vfd-hy03d043b.html",
+  "url": "https://cncprom.ua/ua/p580369673-invertor-kvt-380.html",
   "attrs": [
     ["Вага", "1.887 кг"],
     ["Вхід фаз", "3"],
@@ -20,12 +20,12 @@
     ["HY03D043B inverter manual.pdf", "https://storage.ua.prom.st/2370506_hy03d043b_inverter_manual.pdf"]
   ],
   "photos": [
-    "https://images.prom.ua/898460244_invertor-vfd-hy03d043b.jpg",
-    "https://images.prom.ua/898460319_invertor-vfd-hy03d043b.jpg",
-    "https://images.prom.ua/848522100_invertor-vfd-hy03d043b.jpg",
-    "https://images.prom.ua/898460388_invertor-vfd-hy03d043b.jpg",
-    "https://images.prom.ua/848522167_invertor-vfd-hy03d043b.jpg",
-    "https://images.prom.ua/2613124676_invertor-vfd-hy03d043b.jpg"
+    "https://images.prom.ua/898460244_invertor-3-kvt.jpg",
+    "https://images.prom.ua/898460319_invertor-3-kvt.jpg",
+    "https://images.prom.ua/848522100_invertor-3-kvt.jpg",
+    "https://images.prom.ua/898460388_invertor-3-kvt.jpg",
+    "https://images.prom.ua/848522167_invertor-3-kvt.jpg",
+    "https://images.prom.ua/2613124676_invertor-3-kvt.jpg"
   ],
   "accessories": []
 }
