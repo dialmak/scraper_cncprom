@@ -1,0 +1,25 @@
+{
+  "id": "3292137716",
+  "name": "Контролер керування кроковим двигуном CS10-3, 8–30 В DC, 500 кГц",
+  "sku": "05-288",
+  "url": "https://cncprom.ua/ua/p3292137716-kontroller-upravleniya-shagovym.html",
+  "attrs": [
+    ["Стан", "Новий"],
+    ["Одиниці виміру частоти", "кГц"],
+    ["Максимальний діапазон частот", "500"],
+    ["Монітор", "LED"],
+    ["Кількість символів в рядку", "4 шт."],
+    ["Кількість рядків", "1 шт."],
+    ["Довжина", "106 мм"],
+    ["Ширина", "60 мм"],
+    ["Висота", "44 мм"],
+    ["Вага", "0.11 кг"]
+  ],
+  "specs": [
+    ["CS10-3 Manual specification.pdf", "https://storage.ua.prom.st/3563278_cs10_3_manual_specification.pdf"]
+  ],
+  "photos": [
+    "https://images.prom.ua/7947777526_kontroler-keruvannya-krokovim.jpg"
+  ],
+  "accessories": []
+}
