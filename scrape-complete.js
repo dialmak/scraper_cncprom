@@ -9,8 +9,8 @@
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
-const { nowStr, logEvent } = require('./lib/log');
-const { sleep, BLOCKED_RESOURCE_TYPES } = require('./lib/browser');
+const { nowStr, logEvent, readEvents } = require('./lib/log');
+const { sleep, BLOCKED_RESOURCE_TYPES, report429 } = require('./lib/browser');
 
 // ==================== НАЛАШТУВАННЯ ====================
 const BASE = "https://cncprom.ua";
@@ -23,6 +23,14 @@ const RETRY_DELAY_MS = 6000;
 // Пауза перед повторним проходом по товарах, що не вдались на ЕТАПІ 2 —
 // щоб короткий збій сайту встиг минути (див. кінець ЕТАПУ 2).
 const RETRY_PASS_DELAY_MS = 60000;
+// Сайт відповів 429 «забагато запитів» (HISTORY.md, п. 71): чекаємо, скільки каже
+// Retry-After, але не довше RATE_WAIT_MAX_MS; без заголовка — RATE_WAIT_MS. Після
+// паузи знову 429 (або паузи за весь прогін перевищили б RATE_WAIT_TOTAL_MS) —
+// кінець усього прогону з кодом RATE_LIMIT_EXIT: scrape-site.js зупиняє чергу.
+const RATE_WAIT_MS = 10 * 60 * 1000;
+const RATE_WAIT_MAX_MS = 15 * 60 * 1000;
+const RATE_WAIT_TOTAL_MS = 60 * 60 * 1000;
+const RATE_LIMIT_EXIT = 75;
 // Скільки чекати на появу сітки товарів (її малює React уже після
 // domcontentloaded). Див. waitForProductGrid — без цього очікування
 // категорія тихо отримувала 0 товарів.
@@ -88,10 +96,31 @@ function logWarn(text, extra) {
 
 // ==================== ДОПОМІЖНІ ФУНКЦІЇ ====================
 
+class RateLimitError extends Error {}
+
+// Пауза на 429 або RateLimitError, що спливає до фатального catch. Паузи рахуються за
+// подіями лога цього прогону (waitSec): кожна категорія — окремий процес.
+async function waitOutRateLimit(resp, url, alreadyWaited) {
+  const asked = await report429(resp, url);
+  const askedText = asked === null ? 'Retry-After немає' : `Retry-After ${Math.ceil(asked / 1000)} с`;
+  if (alreadyWaited) throw new RateLimitError(`сайт обмежив запити (HTTP 429), пауза не допомогла; ${askedText}`);
+  if (asked > RATE_WAIT_MAX_MS) throw new RateLimitError(`сайт обмежив запити (HTTP 429) надовго; ${askedText}`);
+  const wait = asked === null ? RATE_WAIT_MS : Math.max(asked, RETRY_DELAY_MS);
+  const spent = readEvents(LOG_FILE).filter(e => e.run === RUN_ID && e.waitSec).reduce((n, e) => n + e.waitSec * 1000, 0);
+  if (spent + wait > RATE_WAIT_TOTAL_MS) {
+    throw new RateLimitError(`сайт обмежує запити (HTTP 429) знову й знову: паузи вже забрали ${Math.round(spent / 60000)} хв; ${askedText}`);
+  }
+  logWarn(`Сайт обмежив запити (HTTP 429), пауза ${Math.max(1, Math.round(wait / 60000))} хв`, {
+    waitSec: Math.ceil(wait / 1000), retryAfterSec: asked === null ? null : Math.ceil(asked / 1000)
+  });
+  await sleep(wait);
+}
+
 // opts.silent — не рахувати остаточну невдачу помилкою прогону (етап 2 спершу
 // збирає такі товари для повторного проходу й логує лише тих, що не вдались
 // і вдруге — див. кінець ЕТАПУ 2).
 async function gotoWithRetry(page, url, opts = {}) {
+  let waited = false;
   for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
     try {
       const resp = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 });
@@ -102,9 +131,18 @@ async function gotoWithRetry(page, url, opts = {}) {
       // в наявності". Звичайні сторінки сайту віддають 200, неіснуючий товар —
       // 404 (перевірено), тож >= 400 — завжди збій, який варто повторити.
       // resp буває null для навігації в межах того самого документа — це не збій.
+      // 429 — не збій сторінки: повторювати одразу марно, а нові спроби, схоже,
+      // лише подовжують обмеження. Пауза спроб не витрачає: далі та сама сторінка.
+      if (resp && resp.status() === 429) {
+        await waitOutRateLimit(resp, url, waited);
+        waited = true;
+        attempt--;
+        continue;
+      }
       if (resp && resp.status() >= 400) throw new Error(`HTTP ${resp.status()}`);
       return true;
     } catch (e) {
+      if (e instanceof RateLimitError) throw e;
       console.warn(`  Помилка навігації (спроба ${attempt}/${MAX_RETRIES}): ${url} — ${e.message}`);
       if (attempt < MAX_RETRIES) await sleep(RETRY_DELAY_MS);
     }
@@ -770,7 +808,7 @@ function buildCategoryStats(node, allRows, depth = 0, out = []) {
     logError(`Фатальна помилка: ${fatalErr && fatalErr.message ? fatalErr.message : fatalErr}`);
     logEvt('finish', { id: START_CATEGORY_ID, aborted: true, min: +elapsedMin, errors: runErrors.length });
     console.error('Скрапінг перервано помилкою:', fatalErr);
-    process.exitCode = 1;
+    process.exitCode = fatalErr instanceof RateLimitError ? RATE_LIMIT_EXIT : 1;
   } finally {
     // Пишеться в обох випадках (успіх і ПЕРЕРВАНО) — фатальна помилка теж має
     // бути видною на map.html. Порожній список видаляє файл від минулого

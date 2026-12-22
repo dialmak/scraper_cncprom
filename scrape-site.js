@@ -20,7 +20,7 @@ const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const { chromium } = require('playwright');
-const { sleep, blockAssets } = require('./lib/browser');
+const { sleep, blockAssets, report429 } = require('./lib/browser');
 const { readCategoriesOrExit, writeCategories, filePath } = require('./lib/categories');
 
 const BASE = 'https://cncprom.ua';
@@ -32,6 +32,8 @@ const HOME_FILE = 'home.html';
 const DELAY_MS = 700;
 const MAX_RETRIES = 3;
 const RETRY_DELAY_MS = 6000;
+// Код виходу scrape-complete.js «сайт обмежив запити (429), пауза не допомогла».
+const RATE_LIMIT_EXIT = 75;
 
 // Стеля на одну категорію. Найдовша реальна ("Передачі", 96553590) — 33.5 хв,
 // тож 90 хв це ~2.7x запасу і водночас гарантія, що зависла категорія не
@@ -68,7 +70,11 @@ const SEC_PER_SUBCATEGORY = 10.5;
 async function gotoWithRetry(page, url) {
   for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
     try {
-      await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 });
+      const resp = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 });
+      if (resp && resp.status() === 429) {
+        await report429(resp, url);
+        throw new Error('HTTP 429');
+      }
       return true;
     } catch (e) {
       console.warn(`  Помилка навігації (спроба ${attempt}/${MAX_RETRIES}): ${url} — ${e.message}`);
@@ -253,6 +259,12 @@ function scrapeAll(queue) {
       failed++;
       failures.push(`${r.categoryId} (${r.categoryName}): ${res.error.message}`);
       console.error(`Категорія ${r.categoryId}: процес не завершився штатно — ${res.error.message}`);
+    } else if (res.status === RATE_LIMIT_EXIT) {
+      // Сайт відмовляє всім запитам: решта черги дала б лише години відмов і каталоги
+      // без товарів (22.12.2026, HISTORY.md п. 71). Невдалий прогін скрипт Google
+      // повторить через годину.
+      console.error(`\nЗУПИНЕНО: сайт обмежив запити (HTTP 429) на категорії ${r.categoryId} (${i + 1} з ${queue.length}).`);
+      process.exit(1);
     } else if (res.status === 0) {
       ok++;
     } else {
