@@ -3,9 +3,9 @@
 //   node build-change.js                    сторінка з output/site і change-baseline.json
 //   node build-change.js --baseline <тека>  записати change-baseline.json з іншої збірки сайту
 //
-// «Початок» це 18.10.2026, найдавніша збережена копія сайту після появи меню (тег site-v1.2).
-// Її каталоги й media-check.json зібрано нинішнім build-maps.js, тож обидва стовпці
-// пораховано за однаковими правилами. Запускається після build-reports.js.
+// «Початок» це 23.10.2026 (вибір користувача). Копії сайту за той день немає: каталоги
+// відновлено з гілки data, перевірку медіа з двох сусідніх, числа збіглися з логом того
+// прогону. Запускається після build-maps.js.
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -24,10 +24,6 @@ const hash = s => crypto.createHash('sha1').update(String(s)).digest('hex').slic
 
 // good: куди добре рухатись (less: що менше, то краще; без нього просто факт).
 const GROUPS = [
-  { title: 'Історія каталогу', items: [
-    { key: 'all', icon: ICONS.history, name: 'Усі зміни', kind: 'chg', perNight: true },
-    { key: 'content', icon: ICONS.content, name: 'Змінений контент', kind: 'chg', perNight: true },
-  ] },
   { title: 'Доступність медіа', items: [
     { key: 'image', icon: ICONS.image, name: 'Недоступні зображення', kind: 'bad', good: 'less' },
     { key: 'heavy', icon: ICONS.heavy, name: 'Важкі зображення', kind: 'bad', good: 'less' },
@@ -85,11 +81,6 @@ function collectState(dir) {
     put('siteHosts', flat(rep.siteHosts));
     put('videos', flat(rep.videos));
   }
-  try {
-    const last = readJson(path.join(dir, 'reports', 'data', 'index.json')).daily.slice(-1)[0];
-    items.all = { n: ['in', 'out', 'added', 'removed', 'moved', 'price', 'content', 'cats'].reduce((n, k) => n + (last.t[k] || 0), 0) };
-    items.content = { n: last.t.content || 0 };
-  } catch (e) { /* історії ще немає */ }
   return { date: newest, items };
 }
 
@@ -101,8 +92,7 @@ const valueHtml = (it, x) => {
 
 function rowHtml(it, was, now) {
   let diff = '', gone = '', came = '';
-  if (it.perNight) diff = '<span class="none">лише останні</span>';
-  else if (was && now) {
+  if (was && now) {
     const d = now.n - was.n;
     const cls = !d || !it.good ? 'none' : Math.abs(now.n) < Math.abs(was.n) ? 'better' : 'worse';
     diff = d ? `<span class="${cls}">${signed(d)}</span>` : '<span class="none">без змін</span>';
@@ -130,9 +120,9 @@ ${faviconLinks()}
 <link rel="stylesheet" href="map-common.css${assetVer(path.join(DIR, 'map-common.css'))}">
 <style>
   html, body { height: auto; overflow: visible; }
-  :root { --vn-bad: #b91c1c; --vn-chk: #c2410c; --vn-host: #a21caf; --vn-chg: #1d4ed8; }
-  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --vn-bad: #f87171; --vn-chk: #fb923c; --vn-host: #e879f9; --vn-chg: #60a5fa; } }
-  :root[data-theme="dark"] { --vn-bad: #f87171; --vn-chk: #fb923c; --vn-host: #e879f9; --vn-chg: #60a5fa; }
+  :root { --vn-bad: #b91c1c; --vn-chk: #c2410c; --vn-host: #a21caf; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --vn-bad: #f87171; --vn-chk: #fb923c; --vn-host: #e879f9; } }
+  :root[data-theme="dark"] { --vn-bad: #f87171; --vn-chk: #fb923c; --vn-host: #e879f9; }
   .ch-wrap { max-width: 1020px; margin: 0 auto; padding: 24px 20px 48px; }
   .ch-wrap h1 { font-size: 1.05rem; margin-bottom: 6px; }
   .ch-wrap p { font-size: 0.8rem; line-height: 1.55; color: var(--text-muted); max-width: 860px; }
@@ -144,7 +134,7 @@ ${faviconLinks()}
   .ch .grp th { padding-top: 16px; font: 700 0.7rem var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-subtle); text-align: left; }
   .ch .ic { display: inline-block; width: 26px; }
   .ch td span[class^="v-"], .ch .better, .ch .worse { font-weight: 600; }
-  .v-bad { color: var(--vn-bad); } .v-chk { color: var(--vn-chk); } .v-host { color: var(--vn-host); } .v-chg { color: var(--vn-chg); }
+  .v-bad { color: var(--vn-bad); } .v-chk { color: var(--vn-chk); } .v-host { color: var(--vn-host); }
   .ch .none, .ch .sm { color: var(--text-subtle); }
   .ch .better { color: var(--status-yes); } .ch .worse { color: var(--status-no); }
 </style>
@@ -162,7 +152,7 @@ ${helpButtonHtml('map')}
 ${narrowGuardHtml()}
   <main class="ch-wrap">
     <h1>Що змінилось: ${d0} і ${d1}</h1>
-    <p>Ліворуч числа з меню мапи сайту на початку, праворуч останні. ${d0} це найдавніша збережена копія після появи меню. Обидва дні пораховано за однаковими правилами, тож «Важкі зображення» і «Посилання на старий домен» теж є, хоча в меню вони з'явились на два дні пізніше.</p>
+    <p>Числа з меню мапи сайту: ліворуч за ${d0}, праворуч останні. Обидва дні пораховано за однаковими правилами.</p>
     <table class="ch">
       <colgroup><col><col style="width:125px"><col style="width:125px"><col style="width:120px"><col style="width:105px"><col style="width:105px"></colgroup>
       <thead><tr><th></th><th>Було<span class="date">${d0}</span></th><th>Стало<span class="date">${d1}</span></th><th>Різниця</th><th>Зникло зі списку</th><th>З'явилось у списку</th></tr></thead>
