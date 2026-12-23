@@ -6,18 +6,17 @@
 // сайту «В наявності» і з крихтами. Результат — один output/site/<id>_catalog.json,
 // записаний одним разом у кінці; хід прогону — події в scrape.jsonl.
 // Черга по всіх категоріях — scrape-site.js.
-const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
 const { nowStr, logEvent, readEvents } = require('./lib/log');
-const { sleep, BLOCKED_RESOURCE_TYPES, report429 } = require('./lib/browser');
+const { sleep, pause, openBrowser, saveSession, BLOCKED_RESOURCE_TYPES, report429 } = require('./lib/browser');
 
 // ==================== НАЛАШТУВАННЯ ====================
 const BASE = "https://cncprom.ua";
+const HOMEPAGE_URL = "https://cncprom.ua/ua/";
 const DEFAULT_START_URL = "https://cncprom.ua/ua/g1022952-istochniki-pitaniya-akkumulyatory";
 const START_URL = process.argv[2] || DEFAULT_START_URL;
 const MAX_DEPTH = 6;
-const DELAY_MS = 700;
 const MAX_RETRIES = 3;
 const RETRY_DELAY_MS = 6000;
 // Пауза перед повторним проходом по товарах, що не вдались на ЕТАПІ 2 —
@@ -122,11 +121,12 @@ async function waitOutRateLimit(resp, url, alreadyWaited) {
 // opts.silent — не рахувати остаточну невдачу помилкою прогону (етап 2 спершу
 // збирає такі товари для повторного проходу й логує лише тих, що не вдались
 // і вдруге — див. кінець ЕТАПУ 2).
+// opts.referer — сторінка, на якій знайдено це посилання.
 async function gotoWithRetry(page, url, opts = {}) {
   let waited = false;
   for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
     try {
-      const resp = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 });
+      const resp = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000, referer: opts.referer || HOMEPAGE_URL });
       // Раніше статус відповіді не перевірявся зовсім: сторінка помилки сайту
       // (429/5xx під час короткого збою) вважалась успіхом. Так у знімку за
       // 18.09.2026 три сусідні товари отримали порожні назву, код і статус —
@@ -240,7 +240,7 @@ const gridNameOf = url => { const m = String(url).match(/\/p(\d+)-/); return m ?
 // Сітку товарів малює React уже ПІСЛЯ domcontentloaded, тому чекаємо саме її
 // появу, а не фіксовану паузу. Це ключове місце: page.$$eval на нуль збігів
 // НЕ кидає виняток, а повертає порожній масив — тож сторінка, яка не встигла
-// відрендеритись за DELAY_MS (700 мс), давала категорії 0 товарів без жодної
+// відрендеритись за паузу (700 мс), давала категорії 0 товарів без жодної
 // помилки, без ретраю і без рядка в scrape.log, а прогін звітував "успішно".
 // Саме так у ніч на 19.09.2026 усі 14 товарів "Гальмівних резисторів"
 // (154899610) втратили свою категорію й успадкували батьківську, а 20.09
@@ -268,10 +268,10 @@ let emptyGridFailures = 0;
 //     батьківську категорію (HISTORY.md, п. 12);
 //   - категорія з підкатегоріями — лише УВАГА в лозі, без помилки прогону.
 // Повторну спробу робимо в обох випадках: наперед їх не відрізнити.
-async function loadListingPage(page, url, mapOut, hasSubcategories) {
+async function loadListingPage(page, url, mapOut, hasSubcategories, referer) {
   const attempts = emptyGridFailures >= EMPTY_GRID_GIVE_UP ? 1 : 2;
   for (let attempt = 1; attempt <= attempts; attempt++) {
-    if (!(await gotoWithRetry(page, url))) return false; // причину вже залоговано в gotoWithRetry
+    if (!(await gotoWithRetry(page, url, { referer }))) return false; // причину вже залоговано в gotoWithRetry
     await waitForProductGrid(page);
     if ((await collectProductsFromCurrentPage(page, mapOut)) > 0) return true;
     if (attempt < attempts) {
@@ -291,12 +291,12 @@ async function loadListingPage(page, url, mapOut, hasSubcategories) {
   return false;
 }
 
-async function getDirectProducts(page, catUrl, hasSubcategories) {
+async function getDirectProducts(page, catUrl, hasSubcategories, referer) {
   const productMap = new Map();
   const baseNoSlash = catUrl.replace(/\/$/, "");
 
-  const ok1 = await loadListingPage(page, catUrl, productMap, hasSubcategories);
-  await sleep(DELAY_MS);
+  const ok1 = await loadListingPage(page, catUrl, productMap, hasSubcategories, referer);
+  await pause();
   if (!ok1) return productMap;
 
   let maxPage = await getPagerMaxPage(page);
@@ -304,8 +304,8 @@ async function getDirectProducts(page, catUrl, hasSubcategories) {
   let p = 2;
   while (p <= maxPage) {
     const pageUrl = `${baseNoSlash}/page_${p}`;
-    const ok = await loadListingPage(page, pageUrl, productMap, hasSubcategories);
-    await sleep(DELAY_MS);
+    const ok = await loadListingPage(page, pageUrl, productMap, hasSubcategories, p === 2 ? catUrl : `${baseNoSlash}/page_${p - 1}`);
+    await pause();
     if (ok) {
       const pageMax = await getPagerMaxPage(page);
       if (pageMax > maxPage) maxPage = pageMax;
@@ -334,14 +334,14 @@ async function getSiteAvailableCounter(page) {
 }
 
 // ==================== ЕТАП 1: ОБХІД ДЕРЕВА + КАНОНІЧНЕ ПРИЗНАЧЕННЯ КАТЕГОРІЇ ====================
-// productAssignments: Map<productId, {url, categoryId, categoryName, level, path,
+// productAssignments: Map<productId, {url, categoryId, categoryUrl, categoryName, level, path,
 // isLeafCategory}>, path — рядок «Категорія / Підкатегорія / …».
 // Перезаписується без умов — оскільки обхід іде вглиб, останній запис = найглибша
 // (найточніша) категорія. Якщо товар ніде глибше не "приземлився" — лишається
 // запис з проміжної категорії, що само по собі і є ознакою товару-сироти.
-async function crawlTree(page, url, name, depth, path, productAssignments, treeOut, image = "") {
-  const ok = await gotoWithRetry(page, url);
-  await sleep(DELAY_MS);
+async function crawlTree(page, url, name, depth, path, productAssignments, treeOut, image = "", referer = HOMEPAGE_URL) {
+  const ok = await gotoWithRetry(page, url, { referer });
+  await pause();
   if (!ok) {
     console.error(`  Не вдалось зайти в категорію: ${url} — пропущено`);
     return;
@@ -366,7 +366,7 @@ async function crawlTree(page, url, name, depth, path, productAssignments, treeO
     return only.textContent.trim() || only.querySelector('img, table') ? only.innerHTML : '';
   }).catch(() => '');
   const siteCounter = await getSiteAvailableCounter(page);
-  const directProducts = await getDirectProducts(page, url, subs.length > 0);
+  const directProducts = await getDirectProducts(page, url, subs.length > 0, referer);
   const categoryId = extractCategoryIdFromUrl(url);
   const isLeaf = subs.length === 0 || depth >= MAX_DEPTH;
 
@@ -376,6 +376,7 @@ async function crawlTree(page, url, name, depth, path, productAssignments, treeO
     productAssignments.set(id, {
       url: productUrl,
       categoryId,
+      categoryUrl: url,
       categoryName: name,
       level: depth,
       path: fullPath.join(" / "),
@@ -400,7 +401,7 @@ async function crawlTree(page, url, name, depth, path, productAssignments, treeO
     for (const s of subs) {
       const childNode = treeOut ? {} : null;
       if (treeOut) treeOut.children.push(childNode);
-      await crawlTree(page, s.url, s.name, depth + 1, fullPath, productAssignments, childNode, s.image);
+      await crawlTree(page, s.url, s.name, depth + 1, fullPath, productAssignments, childNode, s.image, url);
     }
   }
 }
@@ -524,8 +525,8 @@ async function extractProductData(page, url, assignment, silent = false) {
   const productId = idMatch ? idMatch[1] : "";
   let data = null;
   for (let attempt = 1; attempt <= 2; attempt++) {
-    const ok = await gotoWithRetry(page, url, { silent });
-    await sleep(DELAY_MS);
+    const ok = await gotoWithRetry(page, url, { silent, referer: assignment.categoryUrl });
+    await pause();
     if (!ok) return null;
     data = await readProductPage(page);
     if (data.productName) break;
@@ -646,9 +647,8 @@ function buildCategoryStats(node, allRows, depth = 0, out = []) {
   const startTime = Date.now();
   logEvt('start', { id: START_CATEGORY_ID, url: START_URL });
 
-  const browser = await chromium.launch({ headless: true });
-  const context = await browser.newContext();
-  const page = await context.newPage();
+  const sessionFile = process.env.SCRAPE_SESSION; // спільні cookie прогону, дає scrape-site.js
+  const { browser, context, page } = await openBrowser(sessionFile);
 
   await page.route('**/*', route => {
     const url = route.request().url();
@@ -801,6 +801,7 @@ function buildCategoryStats(node, allRows, depth = 0, out = []) {
     } catch (e) {
       console.error('Не вдалось записати список помилок прогону:', e.message);
     }
+    await saveSession(context, sessionFile);
     await browser.close();
   }
 })();
