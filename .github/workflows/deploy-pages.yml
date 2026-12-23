@@ -199,6 +199,12 @@ jobs:
         continue-on-error: true
         run: node platform-test.js 1022485 ${{ env.SCRAPE != 'true' && '--reuse' || '' }}
 
+      - name: "Було й стало (change.html)"
+        # Числа меню map.html на 18.10.2026 і тепер (build-change.js). Після сторінки змін:
+        # бере з неї числа «Усі зміни» і «Змінений контент». Збій публікації не зупиняє.
+        continue-on-error: true
+        run: node build-change.js
+
       - name: "Опублікувати сайт у гілку site"
         # Окремий репозиторій просто в output/site: `main` цю теку гітигнорить,
         # тож додати її як звичайні файли з основного checkout не вийде.
