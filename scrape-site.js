@@ -21,8 +21,7 @@
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
-const { chromium } = require('playwright');
-const { sleep, blockAssets, report429 } = require('./lib/browser');
+const { sleep, pause, openBrowser, saveSession, blockAssets, report429 } = require('./lib/browser');
 const { readCategoriesOrExit, writeCategories, filePath } = require('./lib/categories');
 
 const BASE = 'https://cncprom.ua';
@@ -31,7 +30,6 @@ const ROOT_DIR = __dirname;
 const SITE_DIR = path.join(ROOT_DIR, 'output', 'site');
 const HOME_FILE = 'home.html';
 
-const DELAY_MS = 700;
 const MAX_RETRIES = 3;
 const RETRY_DELAY_MS = 6000;
 // Код виходу scrape-complete.js «сайт обмежив запити (429), пауза не допомогла».
@@ -41,6 +39,8 @@ const RATE_LIMIT_EXIT = 75;
 // однієї адреси, тож за прогін відкриваємо менше. PAGE_FRESH — частка для нових і змінених.
 const PAGE_BUDGET = Number(process.env.PAGE_BUDGET) || 900;
 const PAGE_FRESH = Math.round(PAGE_BUDGET / 6);
+// Cookie прогону: свої для кожного запуску, спільні для всіх категорій (HISTORY.md п. 74).
+const SESSION_FILE = path.join(ROOT_DIR, 'output', 'session.json');
 const PLAN_FILE = path.join(ROOT_DIR, 'output', 'pages-plan.json');
 
 // Стеля на одну категорію. Найдовша реальна ("Передачі", 96553590) — 33.5 хв,
@@ -75,10 +75,10 @@ const SEC_PER_SUBCATEGORY = 10.5;
 // Власний gotoWithRetry, простіший за той, що в scrape-complete.js: там
 // невдала навігація — це помилка прогону (logError, лічильник у ФІНІШі), тут
 // просто "оцінити не вдалось".
-async function gotoWithRetry(page, url) {
+async function gotoWithRetry(page, url, referer) {
   for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
     try {
-      const resp = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 });
+      const resp = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000, referer });
       if (resp && resp.status() === 429) {
         await report429(resp, url);
         throw new Error('HTTP 429');
@@ -104,7 +104,7 @@ function extractCategoryIdFromUrl(url) {
 // ніде в проєкті: сайт може додати/прибрати категорію будь-коли.
 async function getLevel1Categories(page) {
   const ok = await gotoWithRetry(page, HOMEPAGE_URL);
-  await sleep(DELAY_MS);
+  await pause();
   if (!ok) return [];
   // Блок «Групи товарів та послуг» з головної — ще й таким, як його віддав сайт
   // (home.html): знімок дня зберігає його в гілці data поруч з описами товарів і
@@ -134,8 +134,8 @@ async function getLevel1Categories(page) {
 // scrape-complete.js, з тим самим припущенням: відсутність тексту на успішно
 // завантаженій сторінці означає 0, а не "невідомо").
 async function probeCategory(page, url) {
-  const ok = await gotoWithRetry(page, url);
-  await sleep(DELAY_MS);
+  const ok = await gotoWithRetry(page, url, HOMEPAGE_URL);
+  await pause();
   if (!ok) return { subCount: null, siteCounter: null };
 
   const subCount = await page.$$eval(
@@ -161,8 +161,7 @@ function estimateMinutes(subCount, siteCounter) {
 }
 
 async function discover() {
-  const browser = await chromium.launch({ headless: true });
-  const page = await browser.newPage();
+  const { browser, context, page } = await openBrowser();
   await blockAssets(page);
   try {
     console.log('Зчитую категорії 1 рівня з головної сторінки...');
@@ -221,6 +220,7 @@ async function discover() {
   } finally {
     // Без try/finally будь-який кидок між launch() і close() (недоступний для
     // запису файл, зміна розмітки головної) лишає Chromium живим після виходу.
+    await saveSession(context, SESSION_FILE);
     await browser.close();
   }
 }
@@ -257,7 +257,7 @@ function scrapeAll(queue) {
 
     const res = spawnSync('node', ['scrape-complete.js', r.categoryUrl], {
       cwd: ROOT_DIR, stdio: 'inherit', timeout: CATEGORY_TIMEOUT_MS,
-      env: Object.assign({}, process.env, { SCRAPE_RUN_ID: runId }),
+      env: Object.assign({}, process.env, { SCRAPE_RUN_ID: runId, SCRAPE_SESSION: SESSION_FILE }),
     });
 
     // res.error — це "процес не вдалось запустити взагалі" (немає node в PATH)
@@ -351,6 +351,7 @@ async function logIp(when) {
     process.exit(1);
   }
 
+  fs.rmSync(SESSION_FILE, { force: true });
   await logIp('початок');
   let categories = null;
   if (!skipDiscover) {
