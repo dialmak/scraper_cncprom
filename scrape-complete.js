@@ -82,6 +82,12 @@ const LOG_FILE = path.join(OUTPUT_DIR, "scrape.jsonl");
 // процесом, тож без спільного id 23 категорії однієї ночі виглядали б як 23
 // різні прогони. Передається через середовище; поодинокий запуск робить свій.
 const RUN_ID = process.env.SCRAPE_RUN_ID || new Date().toISOString();
+// Обхід частинами (scrape-site.js --partial, HISTORY.md п. 73): ціна, наявність, назва й
+// код щоночі з карток категорій, а сторінки товарів відкриваються лише за планом (plan.ids:
+// ті, що найдовше не перевірялись) і для нових чи змінених, до plan.fresh за прогін. Решта
+// полів береться з попереднього каталогу. Без плану (null) скрапер відкриває всі сторінки.
+const PLAN = process.env.SCRAPE_PLAN ? JSON.parse(fs.readFileSync(process.env.SCRAPE_PLAN, 'utf8')) : null;
+const runEvents = () => readEvents(LOG_FILE).filter(e => e.run === RUN_ID);
 const logEvt = (ev, fields) => logEvent(LOG_FILE, ev, Object.assign({ run: RUN_ID }, fields));
 const runErrors = [];
 // text — повний рядок для <id>_errors.json (панель «Помилки» на map.html, там адреса
@@ -106,10 +112,12 @@ class RateLimitError extends Error {}
 async function waitOutRateLimit(resp, url, alreadyWaited) {
   const asked = await report429(resp, url);
   const askedText = asked === null ? 'Retry-After немає' : `Retry-After ${Math.ceil(asked / 1000)} с`;
+  // Частинами: сторінки товарів почекають до наступної ночі, стукати далі нема чого.
+  if (PLAN && /\/p\d+-/.test(url)) throw new RateLimitError(`сайт обмежив запити (HTTP 429) на сторінках товарів; ${askedText}`);
   if (alreadyWaited) throw new RateLimitError(`сайт обмежив запити (HTTP 429), пауза не допомогла; ${askedText}`);
   if (asked > RATE_WAIT_MAX_MS) throw new RateLimitError(`сайт обмежив запити (HTTP 429) надовго; ${askedText}`);
   const wait = asked === null ? RATE_WAIT_MS : Math.max(asked, RETRY_DELAY_MS);
-  const spent = readEvents(LOG_FILE).filter(e => e.run === RUN_ID && e.waitSec).reduce((n, e) => n + e.waitSec * 1000, 0);
+  const spent = runEvents().filter(e => e.waitSec).reduce((n, e) => n + e.waitSec * 1000, 0);
   if (spent + wait > RATE_WAIT_TOTAL_MS) {
     throw new RateLimitError(`сайт обмежує запити (HTTP 429) знову й знову: паузи вже забрали ${Math.round(spent / 60000)} хв; ${askedText}`);
   }
@@ -212,6 +220,28 @@ async function getPagerMaxPage(page) {
 // прогону помилка без назви не каже, про який товар ідеться.
 // На збір товарів не впливає: ті самі посилання, той самий фільтр.
 const gridNames = new Map();
+// id → дані картки: назва, код, наявність, ціна, стара ціна, головне фото (для обходу частинами).
+const gridCards = new Map();
+function readCards(page) {
+  return page.$$eval('ul.cs-product-gallery > li.cs-product-gallery__item[data-product-id]', items => {
+    const txt = el => el ? el.textContent.replace(/\s+/g, ' ').trim() : '';
+    const num = el => { const m = txt(el).replace(/\s/g, '').match(/\d+(?:[.,]\d+)?/); return m ? parseFloat(m[0].replace(',', '.')) : null; };
+    return items.map(li => {
+      const priceEl = li.querySelector('.cs-goods-price__value:not(.cs-goods-price__value_type_old)');
+      const img = li.querySelector('img.cs-product-gallery__image');
+      const src = img ? img.getAttribute('data-src') || img.getAttribute('src') || '' : '';
+      return [li.getAttribute('data-product-id'), {
+        productName: txt(li.querySelector('.cs-goods-title')),
+        sku: txt(li.querySelector('.cs-goods-sku')),
+        availabilityStatus: txt(li.querySelector('[data-qaid="presence_data"]')),
+        price: num(priceEl),
+        oldPrice: num(li.querySelector('.cs-goods-price__value_type_old')),
+        currency: /₴|грн/.test(txt(priceEl)) ? 'UAH' : '',
+        photoId: (src.match(/\/(\d+)_/) || [])[1] || ''
+      }];
+    });
+  }).catch(() => []);
+}
 
 // Тільки справжня сітка товарів категорії — виключає карусельні блоки
 // ("Подібні товари компанії" / "Ви переглядали" / "Ми рекомендуємо").
@@ -226,6 +256,7 @@ async function collectProductsFromCurrentPage(page, mapOut) {
       .map(x => ({ url: new URL(x.href, base).href, text: x.text })),
     BASE
   ).catch(() => []);
+  (await readCards(page)).forEach(([id, card]) => gridCards.set(id, card));
   items.forEach(({ url, text }) => {
     const m = url.match(/\/p(\d+)-/);
     if (!m) return;
@@ -268,10 +299,11 @@ let emptyGridFailures = 0;
 //     батьківську категорію (HISTORY.md, п. 12);
 //   - категорія з підкатегоріями — лише УВАГА в лозі, без помилки прогону.
 // Повторну спробу робимо в обох випадках: наперед їх не відрізнити.
-async function loadListingPage(page, url, mapOut, hasSubcategories) {
+// opened — сторінку щойно відкрив crawlTree: першій спробі вона вже не потрібна вдруге.
+async function loadListingPage(page, url, mapOut, hasSubcategories, opened = false) {
   const attempts = emptyGridFailures >= EMPTY_GRID_GIVE_UP ? 1 : 2;
   for (let attempt = 1; attempt <= attempts; attempt++) {
-    if (!(await gotoWithRetry(page, url))) return false; // причину вже залоговано в gotoWithRetry
+    if (!(opened && attempt === 1) && !(await gotoWithRetry(page, url))) return false; // причину вже залоговано в gotoWithRetry
     await waitForProductGrid(page);
     if ((await collectProductsFromCurrentPage(page, mapOut)) > 0) return true;
     if (attempt < attempts) {
@@ -295,7 +327,7 @@ async function getDirectProducts(page, catUrl, hasSubcategories) {
   const productMap = new Map();
   const baseNoSlash = catUrl.replace(/\/$/, "");
 
-  const ok1 = await loadListingPage(page, catUrl, productMap, hasSubcategories);
+  const ok1 = await loadListingPage(page, catUrl, productMap, hasSubcategories, true);
   await sleep(DELAY_MS);
   if (!ok1) return productMap;
 
@@ -567,6 +599,94 @@ async function extractProductData(page, url, assignment, silent = false) {
   };
 }
 
+// ==================== ОБХІД ЧАСТИНАМИ ====================
+// Попередні дані товарів з усіх каталогів в output/site (товар міг перейти в інший розділ):
+// id → рядок. pageAt — коли востаннє відкрито сторінку товару ('' — ще не відкривали).
+function readPrevious() {
+  const prev = new Map();
+  fs.readdirSync(OUTPUT_DIR).filter(f => /^\d+_catalog\.json$/.test(f)).forEach(f => {
+    const c = JSON.parse(fs.readFileSync(path.join(OUTPUT_DIR, f), 'utf8'));
+    (c.products || []).forEach(p => {
+      const pageAt = p.pageAt === undefined ? c.scrapedAt : p.pageAt;
+      const was = prev.get(String(p.productId));
+      if (!was || was.pageAt < pageAt) prev.set(String(p.productId), Object.assign({}, p, { pageAt }));
+    });
+  });
+  return prev;
+}
+// Картка й сторінка пишуть те саме з різними пробілами: порівнюємо без них.
+const sameText = (a, b) => (typeof a === 'string' || typeof b === 'string')
+  ? String(a || '').replace(/\s+/g, ' ').trim() === String(b || '').replace(/\s+/g, ' ').trim()
+  : (a == null ? null : a) === (b == null ? null : b);
+const CARD_FIELDS = ['productName', 'sku', 'availabilityStatus', 'price', 'oldPrice', 'currency'];
+const photoIdOf = p => (String((p.photos || [])[0] || '').match(/images\.prom\.ua\/(\d+)_/i) || [])[1] || '';
+
+// Рядок товару, чию сторінку сьогодні не відкрито: попередні опис, фото, характеристики й
+// крихти, а назва, код, ціна й наявність — з сьогоднішньої картки. Картка без назви чи
+// статусу нічого не змінює (її враховує перевірка перед етапом 2).
+function rowFromCard(id, assignment, prev, card, pageAt) {
+  const row = Object.assign({ productId: id, productName: '', sku: '', availabilityStatus: '', crumbIds: [], crumbNames: [], accessories: null }, prev);
+  Object.assign(row, { categoryId: assignment.categoryId, categoryName: assignment.categoryName, finalUrl: assignment.url, pageAt });
+  if (card && card.productName && card.availabilityStatus) {
+    CARD_FIELDS.forEach(k => { if (!sameText(row[k], card[k])) row[k] = card[k]; });
+  }
+  return row;
+}
+
+async function collectPartial(page, productAssignments, failedUrls) {
+  const prev = readPrevious();
+  const planned = new Set(PLAN.ids);
+  const bad = [...productAssignments.keys()].filter(id => { const c = gridCards.get(id); return !c || !c.productName || !c.availabilityStatus; });
+  // Картки перестали читатись — розмітка сайту змінилась: краще зупинитись, ніж записати
+  // вчорашні ціни й наявність за сьогоднішні.
+  if (bad.length > Math.max(3, productAssignments.size * 0.02)) throw new Error(`картки товарів не читаються: ${bad.length} з ${productAssignments.size}`);
+  if (bad.length) logWarn(`Картка в категорії без назви чи наявності: ${bad.length} товарів, лишились попередні дані.`, { items: bad.map(id => ({ name: gridNames.get(id) || null, url: productAssignments.get(id).url })) });
+
+  const before = runEvents();
+  let freshLeft = PLAN.fresh - before.reduce((n, e) => n + (e.fresh || 0), 0);
+  let stopped = before.some(e => e.pagesStop);
+  let pages = 0, fresh = 0, isNew = 0, carried = 0;
+  const differ = [];
+  const rows = [];
+  for (const [id, assignment] of productAssignments) {
+    const was = prev.get(id), card = gridCards.get(id);
+    // Новий або помітно змінений: інша назва, код, головне фото чи категорія. Ціна не ознака:
+    // Prom щодня перераховує її за курсом.
+    const changed = !was || (card && card.productName && (!sameText(card.productName, was.productName) || !sameText(card.sku, was.sku) ||
+      (card.photoId && photoIdOf(was) && card.photoId !== photoIdOf(was)))) || String(was.categoryId) !== String(assignment.categoryId);
+    if (!was) isNew++;
+    const wanted = !stopped && (planned.has(id) || (changed && freshLeft > 0));
+    let row = null;
+    if (wanted) {
+      if (!planned.has(id)) { freshLeft--; fresh++; }
+      pages++;
+      try {
+        row = await extractProductData(page, assignment.url, assignment, true);
+        if (!row) failedUrls.push(assignment.url);
+      } catch (e) {
+        if (!(e instanceof RateLimitError)) throw e;
+        stopped = true;
+        logWarn('Сайт обмежив запити (HTTP 429): решта сторінок товарів цієї ночі відкладено на наступну', { pagesStop: true });
+      }
+      if (row) {
+        row.pageAt = new Date().toISOString();
+        const d = card ? CARD_FIELDS.filter(k => !sameText(card[k], row[k])) : ['картки немає'];
+        if (d.length) differ.push(`${id}: ${d.map(k => `${k} картка=${card && card[k]} сторінка=${row[k]}`).join('; ')}`);
+      }
+      if (pages % 20 === 0) console.log(`  сторінок товарів відкрито: ${pages}`);
+    }
+    // Не відкрили змінений товар — '' ставить його першим у план наступної ночі.
+    if (!row) { carried++; row = rowFromCard(id, assignment, was, card, was && !changed ? was.pageAt : ''); }
+    rows.push(row);
+  }
+  if (failedUrls.length) logError(`Не вдалось відкрити сторінки ${failedUrls.length} товарів, лишились попередні дані`, { items: failedUrls.map(url => ({ name: gridNameOf(url), url })) });
+  console.log(`  Частинами: товарів ${rows.length}, відкрито сторінок ${pages} (нових і змінених поза планом ${fresh}), нових товарів ${isNew}, з попередніх даних ${carried}`);
+  console.log(`  Картка проти сторінки: розбіжностей ${differ.length}`);
+  differ.slice(0, 20).forEach(x => console.log(`    ${x}`));
+  logEvt('pages', { id: START_CATEGORY_ID, pages, fresh, carried, isNew });
+  return rows;
+}
+
 // ==================== ЗВІРКА З ХЛІБНИМИ КРИХТАМИ ====================
 // Обхід дерева каже, до якої категорії товар належить за розкладкою сайту;
 // крихти на сторінці товару кажуть, до якої категорії сайт відносить його сам.
@@ -644,7 +764,8 @@ function buildCategoryStats(node, allRows, depth = 0, out = []) {
 // ==================== ГОЛОВНА ЛОГІКА ====================
 (async () => {
   const startTime = Date.now();
-  logEvt('start', { id: START_CATEGORY_ID, url: START_URL });
+  // ip — адреса машини GitHub (HISTORY.md п. 73); з домашнього комп'ютера не пишеться.
+  logEvt('start', Object.assign({ id: START_CATEGORY_ID, url: START_URL }, process.env.SCRAPE_IP ? { ip: process.env.SCRAPE_IP } : {}));
 
   const browser = await chromium.launch({ headless: true });
   const context = await browser.newContext();
@@ -683,7 +804,8 @@ function buildCategoryStats(node, allRows, depth = 0, out = []) {
     const retryLater = [];
     let idx = 0;
     const total = productAssignments.size;
-    for (const [id, assignment] of productAssignments) {
+    if (PLAN) allRows = await collectPartial(page, productAssignments, failedUrls);
+    else for (const [id, assignment] of productAssignments) {
       idx++;
       const row = await extractProductData(page, assignment.url, assignment, true);
       if (row) allRows.push(row); else retryLater.push(assignment);

@@ -11,6 +11,8 @@
 //   node scrape-site.js                  розвідка + скрапінг усіх категорій
 //   node scrape-site.js --discover-only  лише оновити categories.json
 //   node scrape-site.js --skip-discover  скрапити за наявним categories.json
+//   node scrape-site.js --partial        обхід частинами (пробний): усі категорії, а сторінок
+//                                        товарів до PAGE_BUDGET; потрібні попередні каталоги
 //
 // --skip-discover — це сценарій "поправити список і догнати частину": можна
 // відредагувати categories.json руками (лишити потрібні рядки, змінити
@@ -34,6 +36,12 @@ const MAX_RETRIES = 3;
 const RETRY_DELAY_MS = 6000;
 // Код виходу scrape-complete.js «сайт обмежив запити (429), пауза не допомогла».
 const RATE_LIMIT_EXIT = 75;
+
+// --partial (HISTORY.md п. 73): Prom показує капчу приблизно після 1010 сторінок товарів з
+// однієї адреси, тож за прогін відкриваємо менше. PAGE_FRESH — частка для нових і змінених.
+const PAGE_BUDGET = Number(process.env.PAGE_BUDGET) || 900;
+const PAGE_FRESH = Math.round(PAGE_BUDGET / 6);
+const PLAN_FILE = path.join(ROOT_DIR, 'output', 'pages-plan.json');
 
 // Стеля на одну категорію. Найдовша реальна ("Передачі", 96553590) — 33.5 хв,
 // тож 90 хв це ~2.7x запасу і водночас гарантія, що зависла категорія не
@@ -294,18 +302,56 @@ function scrapeAll(queue) {
   }
 }
 
+// ==================== ОБХІД ЧАСТИНАМИ ====================
+// План: товари, чию сторінку найдовше не відкривали ('' — ще ніколи). Попередні каталоги
+// обов'язкові для кожного розділу: без них описи, фото й характеристики зникли б.
+function writePlan(queue) {
+  const all = [], missing = [];
+  queue.forEach(r => {
+    const f = path.join(SITE_DIR, `${r.categoryId}_catalog.json`);
+    if (!fs.existsSync(f)) { missing.push(r.categoryName); return; }
+    const c = JSON.parse(fs.readFileSync(f, 'utf8'));
+    c.products.forEach(p => all.push({ id: String(p.productId), at: p.pageAt === undefined ? c.scrapedAt : p.pageAt }));
+  });
+  if (missing.length) console.warn(`Немає попереднього каталогу: ${missing.join(', ')}`);
+  if (!all.length || missing.length > 2) {
+    console.error('Обхід частинами потребує попередніх каталогів: спершу node fetch-published.js');
+    process.exit(1);
+  }
+  all.sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0));
+  const ids = all.slice(0, PAGE_BUDGET - PAGE_FRESH).map(x => x.id);
+  fs.writeFileSync(PLAN_FILE, JSON.stringify({ ids, fresh: PAGE_FRESH }));
+  console.log(`План: ${ids.length} сторінок товарів із ${all.length} (найдавніша перевірка ${all[0].at || 'ще не було'}) і до ${PAGE_FRESH} нових чи змінених`);
+  process.env.SCRAPE_PLAN = PLAN_FILE;
+}
+
+// Адреса, з якої йдуть запити: лише для машин GitHub, домашню не пишемо (лог публічний).
+async function logIp(when) {
+  if (process.env.GITHUB_ACTIONS !== 'true') return;
+  try {
+    const ip = (await (await fetch('https://api.ipify.org', { signal: AbortSignal.timeout(15000) })).text()).trim();
+    if (!/^[\d.]+$/.test(ip)) throw new Error('незрозуміла відповідь');
+    console.log(`IP машини (${when}): ${ip}`);
+    process.env.SCRAPE_IP = ip;
+  } catch (e) {
+    console.warn(`IP машини (${when}) не визначено: ${e.message}`);
+  }
+}
+
 // ==================== ЗАПУСК ====================
 (async () => {
   const args = process.argv.slice(2);
   const discoverOnly = args.includes('--discover-only');
   const skipDiscover = args.includes('--skip-discover');
-  const unknown = args.filter(a => !['--discover-only', '--skip-discover'].includes(a));
+  const partial = args.includes('--partial');
+  const unknown = args.filter(a => !['--discover-only', '--skip-discover', '--partial'].includes(a));
   if (unknown.length) {
     console.error(`Невідомі аргументи: ${unknown.join(' ')}`);
-    console.error('Використання: node scrape-site.js [--discover-only | --skip-discover]');
+    console.error('Використання: node scrape-site.js [--discover-only | --skip-discover] [--partial]');
     process.exit(1);
   }
 
+  await logIp('початок');
   let categories = null;
   if (!skipDiscover) {
     categories = await discover();
@@ -315,5 +361,7 @@ function scrapeAll(queue) {
 
   const list = categories || readCategoriesOrExit(SITE_DIR);
   const queue = [...list].sort((a, b) => (parseInt(a.number, 10) || 0) - (parseInt(b.number, 10) || 0));
+  if (partial) writePlan(queue);
   scrapeAll(queue);
+  await logIp('кінець');
 })().catch(e => { console.error(e.stack || e.message || e); process.exit(1); });
