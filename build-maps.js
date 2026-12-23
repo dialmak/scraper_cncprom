@@ -363,6 +363,8 @@ function writeMediaReport(ids) {
   let check;
   try { check = JSON.parse(fs.readFileSync(path.join(DIR, 'media-check.json'), 'utf-8')); } catch (e) { return null; }
   const results = check.results || {};
+  // TypeError: перевірка не змогла прочитати відповідь (HISTORY.md п. 78): не доказ поломки.
+  Object.values(results).forEach(r => { if (r.c === 'TypeError') r.n = 0; });
   const owners = {};
   const catalogs = [];
   ids.forEach(id => {

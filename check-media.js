@@ -42,6 +42,25 @@ const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML,
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
+// Перехід за перенаправленнями з cookie, як у браузері. mesanet.com ставить cookie й
+// перекидає на ту саму адресу: fetch без cookie ходив по колу, і 19 справних файлів
+// стояли в «Недоступних» (HISTORY.md п. 78).
+async function fetchWithCookies(url, opts) {
+  const jar = new Map();  // хостинг → Map назва → значення
+  for (let hop = 0; hop < 10; hop++) {
+    const host = new URL(url).host;
+    const cookies = [...(jar.get(host) || [])].map(([k, v]) => `${k}=${v}`).join('; ');
+    const res = await fetch(url, Object.assign({}, opts, { redirect: 'manual', headers: Object.assign({}, opts.headers, cookies ? { Cookie: cookies } : {}) }));
+    const to = res.headers.get('location');
+    if (res.status < 300 || res.status > 399 || !to) return res;
+    if (!jar.has(host)) jar.set(host, new Map());
+    res.headers.getSetCookie().forEach(c => { const m = c.match(/^([^=;]+)=([^;]*)/); if (m) jar.get(host).set(m[1].trim(), m[2]); });
+    if (res.body) res.body.cancel().catch(() => {});
+    url = new URL(to, url).href;
+  }
+  throw Object.assign(new Error('redirect loop'), { name: 'redirect' });
+}
+
 // Один запит: GET першого байта (сховище PDF Prom не приймає HEAD), тіло одразу
 // закривається. Покупець бачить картинку з cncprom.ua, тож і Referer такий.
 async function probe(url, kind, timeout) {
@@ -50,10 +69,10 @@ async function probe(url, kind, timeout) {
     // Відео: oEmbed — маленький JSON з назвою, його читаємо цілим (Range дав би обрізаний).
     const headers = { 'User-Agent': UA, Referer: 'https://cncprom.ua/' };
     if (kind !== 'video') headers.Range = 'bytes=0-0';
-    const res = await fetch(target, {
-      headers,
-      redirect: 'follow',
-      signal: AbortSignal.timeout(timeout),
+    const opts = { headers, redirect: 'follow', signal: AbortSignal.timeout(timeout) };
+    const res = await fetch(target, opts).catch(e => {
+      if (/redirect count/.test((e.cause && e.cause.message) || '')) return fetchWithCookies(target, opts);
+      throw e;
     });
     let title;
     if (kind === 'video' && res.ok) { try { title = (await res.json()).title; } catch (e) { /* без назви */ } }
@@ -170,7 +189,7 @@ async function main() {
 
   const results = {};
   for (const [url, kind] of urls) {
-    const p = prev[url];
+    const p = prev[url] && prev[url].c !== 'TypeError' ? prev[url] : null;  // TypeError: не доказ поломки
     // Не перевірено цієї ночі — вчорашній запис як є; нової адреси — «не перевірено», n = 0.
     if (!first.has(url)) { results[url] = p ? Object.assign({}, p, { k: kind }) : { k: kind, s: 'unk', c: 'skipped', n: 0 }; continue; }
     const r = first.get(url);
