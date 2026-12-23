@@ -65,6 +65,7 @@ const BLOCKED_PATTERNS = [
   'facebook.net', 'facebook.com/tr', 'connect.facebook.net',
   'ringostat.com', 'hotjar.com', 'criteo.com',
   '/ptrack', '/gatrack', 'advtracking',
+  'tracker.prom.ua', 'trafmag.com', '/adv_teasers.js',
   '/accessory_slider_block_html', '/related_slider_block_html'
 ];
 
