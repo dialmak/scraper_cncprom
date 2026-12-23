@@ -151,7 +151,7 @@ ${helpButtonHtml('map')}
   </header>
 ${narrowGuardHtml()}
   <main class="ch-wrap">
-    <h1>Що змінилось: ${d0} і ${d1}</h1>
+    <h1>${ICONS.compare} Було й стало: ${d0} і ${d1}</h1>
     <p>Числа з меню мапи сайту: ліворуч за ${d0}, праворуч останні. Обидва дні пораховано за однаковими правилами.</p>
     <table class="ch">
       <colgroup><col><col style="width:125px"><col style="width:125px"><col style="width:120px"><col style="width:105px"><col style="width:105px"></colgroup>

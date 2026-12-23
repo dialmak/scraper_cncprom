@@ -1129,6 +1129,8 @@ function buildIndexPage(entries, scrapeLogContent, mapLogContent, xlsxReady, med
     <div class="vn-top"><button type="button" class="vn-rail-btn" id="vn-rail-btn" data-tip="Згорнути меню">«</button></div>${menuGroup('history', 'Історія каталогу', 'chg', [
       menuItem({ icon: ICONS.history, name: 'Усі зміни', hist: 'all', href: 'reports/index.html', tip: 'Зміни каталогу за останню ніч. Період можна змінити на сторінці.' }),
       menuItem({ icon: ICONS.content, name: 'Змінений контент', hist: 'content', href: 'reports/index.html?type=content', tip: 'Опис, фото, характеристики, файли й відео, які змінив магазин' }),
+      // Окрема сторінка (build-change.js), без числа й поза лічильником групи.
+      menuItem({ icon: ICONS.compare, name: 'Було й стало', kind: 'plain', href: 'change.html', tip: 'Числа цього меню за 23.10.2026 і тепер' }),
     ])}${menuGroup('media', 'Доступність медіа', 'bad', [
       mediaItem(ICONS.image, 'Недоступні зображення', 'Фото, картинки в описах і плитки категорій, що не відкриваються', ms.image, 'media-image-overlay', 'bad'),
       mediaItem(ICONS.heavy, 'Важкі зображення', 'Зображення понад 1 МБ: сторінка з ними повільно відкривається', ms.heavy, 'media-heavy-overlay', 'bad'),
