@@ -1,0 +1,23 @@
+{
+  "id": "3292417737",
+  "name": "Універсальний контролер заряду акумуляторів XH-M602, 3,7–120 В DC, 10 А, 220 В AC",
+  "sku": "03-256",
+  "url": "https://cncprom.ua/ua/p3292417737-universalnyj-kontroller-zaryada.html",
+  "attrs": [
+    ["Напруга живильної мережі", "220 В"],
+    ["Наявність вольтметра", "Так"],
+    ["Індикатор заряду елементів живлення", "Так"],
+    ["Тип індикатора", "Світлодіод"],
+    ["Довжина", "85 мм"],
+    ["Висота", "24 мм"],
+    ["Ширина", "58 мм"],
+    ["Маса", "0.115 кг"]
+  ],
+  "specs": [],
+  "photos": [
+    "https://images.prom.ua/7928258897_universalnij-kontroler-zaryadu.jpg",
+    "https://images.prom.ua/7936287726_universalnij-kontroler-zaryadu.jpg",
+    "https://images.prom.ua/7936287909_universalnij-kontroler-zaryadu.jpg"
+  ],
+  "accessories": []
+}

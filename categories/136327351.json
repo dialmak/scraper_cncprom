@@ -1,9 +1,12 @@
 {
   "id": "136327351",
-  "name": "Колекторні електродвигуни",
-  "url": "https://cncprom.ua/ua/g136327351-kollektornye-eelektrodvigateli",
+  "name": "Колекторні двигуни та пристрої керування",
+  "url": "https://cncprom.ua/ua/g136327351-kollektornye-dvigateli-ustrojstva",
   "parentId": "1022553",
   "level": 2,
-  "image": "https://images.prom.ua/6317732465_w165_h220_kolektorni-elektrodviguni.jpg",
-  "children": []
+  "image": "https://images.prom.ua/8021550080_w165_h220_kolektorni-dviguni-ta.jpg",
+  "children": [
+    "95118584",
+    "159947057"
+  ]
 }

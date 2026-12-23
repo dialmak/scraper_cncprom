@@ -1,10 +1,19 @@
 {
   "id": "3311841170",
-  "name": "Алюмінієвий корпус для автономного контролера з отворами NEW",
+  "name": "Алюмінієвий корпус для контролера / панелі керування 10″ (HMI), 261 × 180 мм, під 4 кнопки",
   "sku": "05-161",
   "url": "https://cncprom.ua/ua/p3311841170-alyuminievyj-korpus-dlya.html",
-  "attrs": [],
+  "attrs": [
+    ["Вага", "2.1 кг"],
+    ["Діагональ екрану", "10 дюйм"],
+    ["Ширина", "270 мм"],
+    ["Довжина", "370 мм"],
+    ["Висота", "71 мм"]
+  ],
   "specs": [],
-  "photos": [],
+  "photos": [
+    "https://images.prom.ua/7989527213_alyuminiyevij-korpus-dlya.jpg",
+    "https://images.prom.ua/7989527727_alyuminiyevij-korpus-dlya.jpg"
+  ],
   "accessories": []
 }
