@@ -58,12 +58,15 @@ const OUTPUT_FAILED = path.join(OUTPUT_DIR, `${START_CATEGORY_ID}_failed_urls.js
 // «Помилки» на map.html.
 const OUTPUT_ERRORS = path.join(OUTPUT_DIR, `${START_CATEGORY_ID}_errors.json`);
 
-// Трекери й аналітика — ріжуться на додачу до типів ресурсів з lib/browser.js.
+// Трекери й аналітика ріжуться на додачу до типів ресурсів з lib/browser.js. Дві останні
+// адреси (каруселі «також замовляють» і «Подібні товари», їх просить сама сторінка товару)
+// robots.txt магазину забороняє роботам, тож скрапер їх не чіпає (HISTORY.md, п. 72).
 const BLOCKED_PATTERNS = [
   'google-analytics.com', 'googletagmanager.com', 'doubleclick.net',
   'facebook.net', 'facebook.com/tr', 'connect.facebook.net',
   'ringostat.com', 'hotjar.com', 'criteo.com',
-  '/ptrack', '/gatrack', 'advtracking'
+  '/ptrack', '/gatrack', 'advtracking',
+  '/accessory_slider_block_html', '/related_slider_block_html'
 ];
 
 // ==================== ЛОГ (scrape.jsonl — доповнюється, ніколи не перезаписується) ====================
@@ -508,27 +511,6 @@ function readProductPage(page) {
   }).catch(() => ({ productName: "", sku: "", availabilityStatus: "", crumbs: [], descriptionRaw: '', attrs: [], specs: [], photos: [], price: null, oldPrice: null, currency: '' }));
 }
 
-// «З цим товаром також замовляють» — карусель над описом, яку підбирає магазин.
-// Сторінка дотягує її окремим запитом після завантаження (і не завжди встигає),
-// тож скрапер питає той самий адрес сам, звичайним fetch, паралельно з відкриттям
-// сторінки товару. Повертає id товарів; null — не вдалося прочитати (≠ [] — порожньо).
-// «Подібні товари компанії» (related_slider_block_html) Prom добирає сам — не беремо.
-async function fetchAccessories(productId) {
-  if (!productId) return null;
-  try {
-    const res = await fetch(`${BASE}/ua/accessory_slider_block_html?product_id=${productId}&page_type=cs_product_view`,
-      { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(20000) });
-    if (!res.ok) return null;
-    const html = await res.text();
-    const ids = html.split('data-qaid="product_block"').slice(1)
-      .map(b => (b.match(/\/p(\d+)-/) || [])[1])
-      .filter(id => id && id !== String(productId));
-    return [...new Set(ids)];
-  } catch (e) {
-    return null;
-  }
-}
-
 // Назва, код і статус товару приходять у HTML одразу з сервером (виміряно:
 // усі вже в DOM на domcontentloaded), тож гонки рендеру тут немає — на відміну
 // від сітки товарів на етапі 1. Сторінка без назви означає, що прочитано НЕ
@@ -540,7 +522,6 @@ async function fetchAccessories(productId) {
 async function extractProductData(page, url, assignment, silent = false) {
   const idMatch = url.match(/\/p(\d+)-/);
   const productId = idMatch ? idMatch[1] : "";
-  const accessoriesP = fetchAccessories(productId);
   let data = null;
   for (let attempt = 1; attempt <= 2; attempt++) {
     const ok = await gotoWithRetry(page, url, { silent });
@@ -575,13 +556,14 @@ async function extractProductData(page, url, assignment, silent = false) {
     descriptionRaw: data.descriptionRaw,
     attrs: data.attrs,
     specs: data.specs,
-    // Фото (адреси без розміру), ціна, стара перекреслена ціна (null — знижки немає) і
-    // карусель сайту «З цим товаром також замовляють» (id товарів; null — не прочитано).
+    // Фото (адреси без розміру), ціна, стара перекреслена ціна (null — знижки немає).
     photos: data.photos,
     price: data.price,
     oldPrice: data.oldPrice,
     currency: data.currency,
-    accessories: await accessoriesP
+    // Карусель «З цим товаром також замовляють» скрапер більше не читає (robots.txt):
+    // завжди null, а останні зібрані списки лежать в accessories.json (lib/desc.js).
+    accessories: null
   };
 }
 

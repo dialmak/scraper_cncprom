@@ -171,7 +171,7 @@ const pretty = obj => JSON.stringify(obj, null, 2).replace(PAIR, '[$1, $2]') + '
   withRaw.forEach(p => {
     const id = String(p.productId);
     const jsonFile = path.join(productsDir, `${id}.json`);
-    // Карусель тієї ночі не прочиталась (null) — лишається попередня, а не «зникла».
+    // Карусель скрапер з 23.12.2026 не читає (null): лишається попередня, а не «зникла».
     let accessories = p.accessories;
     if (accessories == null) { try { accessories = JSON.parse(readOr(jsonFile, '{}')).accessories || []; } catch (e) { accessories = []; } }
     const json = pretty({
