@@ -666,7 +666,7 @@ async function collectPartial(page, productAssignments, failedUrls) {
       } catch (e) {
         if (!(e instanceof RateLimitError)) throw e;
         stopped = true;
-        logWarn('Сайт обмежив запити (HTTP 429): решта сторінок товарів цієї ночі відкладено на наступну', { pagesStop: true });
+        logWarn('Сайт обмежив запити (HTTP 429): решту сторінок товарів відкладено на наступну ніч', { pagesStop: true });
       }
       if (row) {
         row.pageAt = new Date().toISOString();
