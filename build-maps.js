@@ -1541,7 +1541,8 @@ initDescriptions();
   // map.html потрібен, щоб корінь https://map.cncprom.pp.ua/ вів на мапу, а не
   // давав 404. Переадресації зі старих адрес з /site/ (до 22.09.2026) прибрано
   // 26.09.2026 на прохання користувача.
-  writeRedirect(path.join(DIR, 'index.html'), 'map.html');
+  // Корінь сайту веде на «Було й стало», не на мапу (користувач 24.12.2026) → HISTORY.md п. 79.
+  writeRedirect(path.join(DIR, 'index.html'), 'change.html', 'Було й стало: cncprom.ua');
 
   // Готові сторінки й файли, які не будуються з даних скрапера (тека static/ в
   // репозиторії: банери CNCPROM_bot, користувач 02.10.2026), — у корінь сайту як є.
@@ -1554,15 +1555,15 @@ initDescriptions();
 
 // JS переносить ?query і #hash (meta-refresh їх губить), meta лишається запасним
 // варіантом без JS.
-function writeRedirect(file, target) {
+function writeRedirect(file, target, title) {
   const t = escapeHtmlOuter(target);
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, `<!DOCTYPE html>
 <html lang="uk"><head><meta charset="UTF-8"><meta http-equiv="refresh" content="0; url=${t}">
 <script>location.replace('${target}' + location.search + location.hash);</script>
-<title>Мапа сайту cncprom.ua</title>
+<title>${escapeHtmlOuter(title)}</title>
 ${faviconLinks()}</head>
-<body><p><a href="${t}">Мапа сайту cncprom.ua</a></p></body></html>
+<body><p><a href="${t}">${escapeHtmlOuter(title)}</a></p></body></html>
 `, "utf-8");
 }
 

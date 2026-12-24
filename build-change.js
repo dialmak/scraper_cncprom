@@ -136,6 +136,10 @@ ${faviconLinks()}
   .ch td span[class^="v-"], .ch .better, .ch .worse { font-weight: 600; }
   .v-bad { color: var(--vn-bad); } .v-chk { color: var(--vn-chk); } .v-host { color: var(--vn-host); }
   .ch .none, .ch .sm { color: var(--text-subtle); }
+  #closed-overlay { align-items: center; }
+  .closed-panel { max-width: 380px; }
+  .closed-panel .help-panel-head { border-bottom: 0; padding: 22px 24px; }
+  .closed-panel h3 { font-size: 1.15rem; }
   .ch .better { color: var(--status-yes); } .ch .worse { color: var(--status-no); }
 </style>
 </head>
@@ -146,7 +150,7 @@ ${faviconLinks()}
     <div class="header-right">
 ${helpButtonHtml('map')}
       <button id="btn-theme-toggle" class="btn-theme-toggle"><span class="theme-icon">🌙</span> <span class="theme-text">Темна</span></button>
-      <a href="map.html" class="btn-theme-toggle" data-tip="Мапа всіх категорій сайту">${ICONS.map} Мапа сайту</a>
+      <button type="button" id="btn-map-closed" class="btn-theme-toggle" aria-haspopup="dialog">${ICONS.map} Мапа сайту</button>
     </div>
   </header>
 ${narrowGuardHtml()}
@@ -161,8 +165,18 @@ ${g.items.map(it => '        ' + rowHtml(it, was.items[it.key], now.items[it.key
     </table>
     <p style="margin-top:14px">Запис зникає зі списку, коли магазин його виправив або прибрав разом з описом чи товаром, або коли картинка чи сторінка знову відкрилась.</p>
   </main>
+  <!-- «Мапа сайту» веде не на map.html, а до повідомлення (користувач 24.12.2026) → HISTORY.md п. 79 -->
+  <div class="help-overlay" id="closed-overlay" role="dialog" aria-modal="true" aria-labelledby="closed-title">
+    <div class="help-panel closed-panel">
+      <div class="help-panel-head">
+        <h3 id="closed-title">Проєкт закрито</h3>
+        <button class="btn-help-close" id="btn-closed-close" data-tip="Закрити (Esc)">✕</button>
+      </div>
+    </div>
+  </div>
 <script src="map-common.js${assetVer(path.join(DIR, 'map-common.js'))}"></script>
-<script>initThemeToggle(); initHelpWindow(); initNarrowGuard(); setupTooltips();</script>
+<script>initThemeToggle(); initHelpWindow(); initNarrowGuard(); setupTooltips();
+setupModalOverlay('closed-overlay', 'btn-map-closed', 'btn-closed-close');</script>
 </body>
 </html>
 `;
