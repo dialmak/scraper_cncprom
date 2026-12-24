@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Було й стало: 23.10.2026 і 23.12.2026</title>
+<link rel="icon" href="/favicon.ico?v=bbf95824" sizes="any">
+<link rel="icon" href="/favicon.svg?v=11d1f813" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=1da5c305">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="map-common.css?v=f75a285d">
+<style>
+  html, body { height: auto; overflow: visible; }
+  :root { --vn-bad: #b91c1c; --vn-chk: #c2410c; --vn-host: #a21caf; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --vn-bad: #f87171; --vn-chk: #fb923c; --vn-host: #e879f9; } }
+  :root[data-theme="dark"] { --vn-bad: #f87171; --vn-chk: #fb923c; --vn-host: #e879f9; }
+  .ch-wrap { max-width: 1020px; margin: 0 auto; padding: 24px 20px 48px; }
+  .ch-wrap h1 { font-size: 1.05rem; margin-bottom: 6px; }
+  .ch-wrap p { font-size: 0.8rem; line-height: 1.55; color: var(--text-muted); max-width: 860px; }
+  .ch { width: 100%; margin-top: 14px; border-collapse: collapse; table-layout: fixed; font-size: 0.86rem; background: var(--bg-white); border: 1px solid var(--border-color); }
+  .ch th, .ch td { padding: 7px 10px; text-align: center; border-bottom: 1px solid var(--border-color); }
+  .ch thead th { font-size: 0.78rem; font-weight: 600; color: var(--text-muted); vertical-align: bottom; }
+  .ch thead .date { display: block; font-size: 0.95rem; color: var(--text-main); }
+  .ch th:first-child, .ch td.nm { text-align: left; }
+  .ch .grp th { padding-top: 16px; font: 700 0.7rem var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-subtle); text-align: left; }
+  .ch .ic { display: inline-block; width: 26px; }
+  .ch td span[class^="v-"], .ch .better, .ch .worse { font-weight: 600; }
+  .v-bad { color: var(--vn-bad); } .v-chk { color: var(--vn-chk); } .v-host { color: var(--vn-host); }
+  .ch .none, .ch .sm { color: var(--text-subtle); }
+  #closed-overlay { align-items: center; }
+  .closed-panel { max-width: 380px; }
+  .closed-panel .help-panel-head { border-bottom: 0; padding: 22px 24px; }
+  .closed-panel h3 { font-size: 1.15rem; }
+  .ch .better { color: var(--status-yes); } .ch .worse { color: var(--status-no); }
+</style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-left"><span class="catalog-title">cncprom.ua</span></div>
+    <div class="header-center"></div>
+    <div class="header-right">
+
+      <button id="btn-help" class="btn-theme-toggle" data-help="map" data-help-src="help.html" data-tip="Про проєкт, пояснення до цифр і позначок, пошук і подяки">❓ Довідка</button>
+      <button id="btn-theme-toggle" class="btn-theme-toggle"><span class="theme-icon">🌙</span> <span class="theme-text">Темна</span></button>
+      <button type="button" id="btn-map-closed" class="btn-theme-toggle" aria-haspopup="dialog">🗺️ Мапа сайту</button>
+    </div>
+  </header>
+
+  <div class="narrow-guard" id="narrow-guard">
+    <div class="narrow-guard-box">
+      <div class="narrow-guard-icon">🖥️</div>
+      <h2>Завузький екран</h2>
+      <p class="narrow-guard-now">Ширина вікна/дисплею у вас: <b id="narrow-guard-width">—</b>&nbsp;px.</p>
+      <p>Сайт розрахований на вікно/дисплей від <b>1300</b>&nbsp;px.</p>
+      <p>Відкрийте сторінку на комп'ютері або<br>розгорніть вікно на весь екран.</p>
+    </div>
+  </div>
+  <main class="ch-wrap">
+    <h1>⚖️ Було й стало: 23.10.2026 і 23.12.2026</h1>
+    <p>Числа з меню мапи сайту: ліворуч за 23.10.2026, праворуч останні. Обидва дні пораховано за однаковими правилами.</p>
+    <table class="ch">
+      <colgroup><col><col style="width:125px"><col style="width:125px"><col style="width:120px"><col style="width:105px"><col style="width:105px"></colgroup>
+      <thead><tr><th></th><th>Було<span class="date">23.10.2026</span></th><th>Стало<span class="date">23.12.2026</span></th><th>Різниця</th><th>Зникло зі списку</th><th>З'явилось у списку</th></tr></thead>
+      <tbody><tr class="grp"><th colspan="6">Доступність медіа</th></tr>
+        <tr><td class="nm"><span class="ic">🖼️</span>Недоступні зображення</td><td><span class="v-bad">196</span></td><td><span class="v-bad">195</span></td><td><span class="better">−1</span></td><td class="sm">1</td><td class="sm"></td></tr>
+        <tr><td class="nm"><span class="ic">🐌</span>Важкі зображення</td><td><span class="v-bad">316</span></td><td><span class="v-bad">408</span></td><td><span class="worse">+92</span></td><td class="sm">3</td><td class="sm">95</td></tr>
+        <tr><td class="nm"><span class="ic">📎</span>Недоступні файли</td><td><span class="none">немає</span></td><td><span class="none">немає</span></td><td><span class="none">без змін</span></td><td class="sm"></td><td class="sm"></td></tr>
+        <tr><td class="nm"><span class="ic">▶️</span>Недоступні відео</td><td><span class="none">немає</span></td><td><span class="none">немає</span></td><td><span class="none">без змін</span></td><td class="sm"></td><td class="sm"></td></tr>
+        <tr><td class="nm"><span class="ic">🔗</span>Биті посилання</td><td><span class="v-bad">81</span></td><td><span class="v-bad">19</span></td><td><span class="better">−62</span></td><td class="sm">66</td><td class="sm">4</td></tr>
+        <tr><td class="nm"><span class="ic">↪️</span>Посилання на старий домен</td><td><span class="v-host">1223</span></td><td><span class="v-host">1212</span></td><td><span class="better">−11</span></td><td class="sm">17</td><td class="sm">6</td></tr>
+        <tr><td class="nm"><span class="ic">🎬</span>Відео</td><td><span class="v-info">46</span></td><td><span class="v-info">46</span></td><td><span class="none">без змін</span></td><td class="sm"></td><td class="sm"></td></tr>
+        <tr><td class="nm"><span class="ic">📷</span>Зображення на сторонніх хостингах</td><td><span class="v-host">2485</span></td><td><span class="v-host">2697</span></td><td><span class="worse">+212</span></td><td class="sm">11</td><td class="sm">223</td></tr>
+        <tr><td class="nm"><span class="ic">☁️</span>Файли на сторонніх хостингах</td><td><span class="v-host">58</span></td><td><span class="v-host">58</span></td><td><span class="none">без змін</span></td><td class="sm"></td><td class="sm"></td></tr>
+        <tr><td class="nm"><span class="ic">🌐</span>Посилання на інші сайти</td><td><span class="v-host">66</span></td><td><span class="v-host">39</span></td><td><span class="none">−27</span></td><td class="sm">29</td><td class="sm">2</td></tr></tbody>
+      <tbody><tr class="grp"><th colspan="6">Звірка з сайтом</th></tr>
+        <tr><td class="nm"><span class="ic">📐</span>Розбіжності звірки</td><td><span class="v-chk">−29</span></td><td><span class="v-chk">−21</span></td><td><span class="better">+8</span></td><td class="sm"></td><td class="sm"></td></tr>
+        <tr><td class="nm"><span class="ic">🧭</span>Не збігається з крихтами</td><td><span class="none">немає</span></td><td><span class="none">немає</span></td><td><span class="none">без змін</span></td><td class="sm"></td><td class="sm"></td></tr>
+        <tr><td class="nm"><span class="ic">🧭</span>Крихти без категорії</td><td><span class="none">немає</span></td><td><span class="none">немає</span></td><td><span class="none">без змін</span></td><td class="sm"></td><td class="sm"></td></tr>
+        <tr><td class="nm"><span class="ic">⚠️</span>Товари поза категоріями</td><td><span class="v-chk">347</span></td><td><span class="v-chk">397</span></td><td><span class="worse">+50</span></td><td class="sm">12</td><td class="sm">62</td></tr></tbody>
+    </table>
+    <p style="margin-top:14px">Запис зникає зі списку, коли магазин його виправив або прибрав разом з описом чи товаром, або коли картинка чи сторінка знову відкрилась.</p>
+  </main>
+  <!-- «Мапа сайту» веде не на lastmap.html, а до повідомлення (користувач 24.12.2026) → HISTORY.md п. 79 -->
+  <div class="help-overlay" id="closed-overlay" role="dialog" aria-modal="true" aria-labelledby="closed-title">
+    <div class="help-panel closed-panel">
+      <div class="help-panel-head">
+        <h3 id="closed-title">Проєкт закрито</h3>
+        <button class="btn-help-close" id="btn-closed-close" data-tip="Закрити (Esc)">✕</button>
+      </div>
+    </div>
+  </div>
+<script src="map-common.js?v=8bd374f4"></script>
+<script>initThemeToggle(); initHelpWindow(); initNarrowGuard(); setupTooltips();
+setupModalOverlay('closed-overlay', 'btn-map-closed', 'btn-closed-close');</script>
+</body>
+</html>
