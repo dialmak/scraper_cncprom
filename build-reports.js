@@ -25,7 +25,7 @@
 // графіка, браузер — вибрану пару дат, тож розійтися вони не можуть.
 //
 // Сторінка підвантажує дані через fetch(), тому (як і пошук по сайту на
-// map.html) не працює з file:// — лише через сервер (Pages, Live Server).
+// lastmap.html) не працює з file:// — лише через сервер (Pages, Live Server).
 //
 // Використання:
 //   node build-reports.js [dataDir]      dataDir за замовчуванням ./data-branch
@@ -1256,7 +1256,7 @@ function initReportsPage() {
     }
     readRange();
     // ?type=content — сторінка відкривається з увімкненим типом (так веде пункт меню
-    // «Змінений контент» на map.html). Старі посилання ?type=desc|img|file|video ведуть
+    // «Змінений контент» на lastmap.html). Старі посилання ?type=desc|img|file|video ведуть
     // туди ж. Тип, якого в періоді немає, update() знімає сам.
     var t0 = new URLSearchParams(location.search).get('type');
     if (/^(desc|img|file|video)$/.test(t0 || '')) t0 = 'content';
@@ -1277,7 +1277,7 @@ const css = `
 
 /* map-common.css робить html,body { height:100%; overflow:hidden } — для
    <id>_map.html, де прокручується лише внутрішня .main-content. Тут, як і на
-   map.html, прокручується весь документ; без цього перевизначення сторінка
+   lastmap.html, прокручується весь документ; без цього перевизначення сторінка
    колесом не прокручувалась узагалі й таблиця нижче першого екрана була
    недосяжна. Саме visible, НЕ auto — з тієї ж причини, що й у build-maps.js:
    auto на html і body разом робить body окремим скрол-контейнером, і липка
@@ -1538,7 +1538,7 @@ ${faviconLinks()}
     <div class="header-right">
 ${helpButtonHtml('changes', '../')}
       <button id="btn-theme-toggle" class="btn-theme-toggle"><span class="theme-icon">🌙</span> <span class="theme-text">Темна</span></button>
-      <a href="../map.html" class="btn-theme-toggle" data-tip="Мапа всіх категорій сайту">${ICONS.map} Мапа сайту</a>
+      <a href="../lastmap.html" class="btn-theme-toggle" data-tip="Мапа всіх категорій сайту">${ICONS.map} Мапа сайту</a>
     </div>
   </header>
 

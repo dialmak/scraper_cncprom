@@ -1,6 +1,6 @@
 
 // build-maps.js — сайт із того, що зібрав скрапер: мапа кожної категорії
-// (render-map.js), індекс map.html зі звірками й логами, search-index.json для
+// (render-map.js), індекс lastmap.html зі звірками й логами, search-index.json для
 // пошуку по сайту, XLSX з мапою категорій і переадресації зі старих адрес.
 // Список категорій — output/site/categories.json; хід збірки — map.jsonl.
 const fs = require('fs');
@@ -24,7 +24,7 @@ const { readCategories, filePath: categoriesFile } = require('./lib/categories')
 // ==================== НАЛАШТУВАННЯ ====================
 // ROOT_DIR — де лежать самі скрипти (render-map.js викликається звідси);
 // DIR — де лежать усі згенеровані файли, включно з тими, що пише цей скрипт
-// (map.html, map.jsonl). Розділені навмисно: render-map.js запускається з
+// (lastmap.html, map.jsonl). Розділені навмисно: render-map.js запускається з
 // ROOT_DIR, а всі шляхи до даних будуються від DIR.
 const ROOT_DIR = __dirname;
 const DIR = path.join(ROOT_DIR, 'output', 'site');
@@ -35,7 +35,7 @@ const DESC_DIR = path.join(DIR, 'desc');
 const LOG_FILE = path.join(DIR, "map.jsonl");
 const SCRAPE_LOG_FILE = path.join(DIR, "scrape.jsonl");
 // Ім'я файла експорту несе дату ДАНИХ — найсвіжішого скрапінгу серед
-// категорій, тобто ту саму, що стоїть у шапці map.html. До 26.09.2026 це була
+// категорій, тобто ту саму, що стоїть у шапці lastmap.html. До 26.09.2026 це була
 // дата ЗБІРКИ за годинником машини, а в GitHub Actions це UTC: після опівночі
 // за Києвом і до опівночі за UTC файл на сайті був підписаний вчорашнім числом,
 // а ручна перебудова взагалі давала ім'я з датою, до якої дані не мають стосунку.
@@ -147,7 +147,7 @@ function mismatchFigures(row) {
 // заповнена рівно ОДНА клітинка.
 //
 // Порядок: розділи 1 рівня — за абеткою, тим самим localeCompare('uk'), що й список
-// на map.html (sorted), щоб таблиця й сторінка йшли однаково. ВСЕРЕДИНІ розділу
+// на lastmap.html (sorted), щоб таблиця й сторінка йшли однаково. ВСЕРЕДИНІ розділу
 // порядок не чіпаємо — nodes у <id>_map.summary.json лежать у порядку обходу
 // дерева (так їх пише render-map.js), і будь-яке пересортування відірвало б гілки
 // від їхніх батьків. Автофільтра немає з тієї ж причини: його сортування
@@ -335,10 +335,10 @@ function readSearchEntries(id) {
   return out;
 }
 
-// Медіа для меню «Доступність медіа» на map.html (14.10.2026, → HISTORY п. 53, 55, 56).
+// Медіа для меню «Доступність медіа» на lastmap.html (14.10.2026, → HISTORY п. 53, 55, 56).
 // Результат перевірки check-media.js (media-check.json: адреса → стан) зводиться з
 // каталогами: де стоїть кожен файл. Списки великі (одних сторонніх картинок ~2,4 тис.
-// у ~2,6 тис. товарів), тож у map.html іде лише число, а самі списки — окремим
+// у ~2,6 тис. товарів), тож у lastmap.html іде лише число, а самі списки — окремим
 // media-report.json, який сторінка завантажує, коли відкривають пункт меню:
 //   { checkedAt, owners: { p<id>|c<id>: [назва, код, адреса, topId, categoryId] },
 //     broken: { image|file|video|link: [[адреса, код, з якої дати, [[власник, [місця]]]]] },
@@ -525,7 +525,7 @@ function readRunErrors(id) {
   try { const list = JSON.parse(fs.readFileSync(p, "utf-8")); return Array.isArray(list) ? list : []; } catch (e) { return []; }
 }
 
-// ==================== ІНДЕКС УСІХ КАТЕГОРІЙ (map.html) ====================
+// ==================== ІНДЕКС УСІХ КАТЕГОРІЙ (lastmap.html) ====================
 // Той самий "діловий" вигляд, що й в окремих <id>_map.html (map-common.css
 // підключено так само), але без сайдбару/дерева — просто таблиця-список з
 // посиланнями. Немає власного JS-додатку (initCatalogMap чекає CATALOG_DATA з
@@ -560,7 +560,7 @@ function statusBadgeHtml(e) {
   return '<a href="' + e.id + '_map.html" class="count-no" data-tip="Застаріло: мапа побудована на базі застарілих даних.">' + ICONS.stale + '</a>';
 }
 
-// Найсвіжіший скрапінг серед категорій — ним підписана шапка map.html і від
+// Найсвіжіший скрапінг серед категорій — ним підписана шапка lastmap.html і від
 // нього ж ім'я XLSX, щоб дата на сторінці й дата в назві файла не розходились.
 // scraped_at — готовий рядок "ДД.ММ.РРРР ГГ:ХХ" (його ж показує колонка
 // "Дата та час"), а лексикографічно такі рядки не сортуються, тож розбираємо.
@@ -575,7 +575,7 @@ function newestScrapedAt(entries) {
   return best;
 }
 
-// ==================== ВЕРТИКАЛЬНЕ МЕНЮ map.html (клієнт) ====================
+// ==================== ВЕРТИКАЛЬНЕ МЕНЮ lastmap.html (клієнт) ====================
 // Серіалізується в сторінку через .toString(), тож самодостатня (без замикань на Node).
 // Робить чотири речі: згортання меню до смужки іконок (стан у localStorage), списки на
 // місці таблиці (відкритий — один, його пункт підсвічено), числа «Історії каталогу» з
@@ -1089,7 +1089,7 @@ function buildIndexPage(entries, scrapeLogContent, mapLogContent, xlsxReady, med
   // знайшли, а не сума: сума змішала б вузли з товарами й файли з товарами. Фон — лише
   // в цього числа, у пунктах числа кольорові без фону (вибір користувача з макета).
   // Числа «Історії каталогу» вписує initSideMenu з reports/data/index.json: сторінку
-  // змін у нічному прогоні збирають ПІСЛЯ map.html, і число, вписане тут, відставало б
+  // змін у нічному прогоні збирають ПІСЛЯ lastmap.html, і число, вписане тут, відставало б
   // на день. kind — колір числа й крапки на згорнутій смужці: chg (зміни), bad
   // (поломка), chk (звірка), host (сторонні хостинги), info (не проблема); plain — без
   // числа (логи, Експорт); nodata — перевірки ще не було.
@@ -1160,7 +1160,7 @@ function buildIndexPage(entries, scrapeLogContent, mapLogContent, xlsxReady, med
   </nav>`;
 
   // Списки медіа: оболонка тут, вміст малює initSideMenu з media-report.json при
-  // першому відкритті (списки великі, у map.html їм не місце). advice — другий рядок
+  // першому відкритті (списки великі, у lastmap.html їм не місце). advice — другий рядок
   // пояснення «Рекомендація: …» у списках проблем (користувач 20.10.2026).
   const mediaPanelHtml = (id, title, note, kind, advice) => `
   <div class="help-overlay" id="${id}">
@@ -1203,7 +1203,7 @@ function buildIndexPage(entries, scrapeLogContent, mapLogContent, xlsxReady, med
     mediaPanelHtml('media-sites-overlay', `${ICONS.sites} Посилання на інші сайти (${(ms.siteHosts || {}).files || 0})`,
       'Посилання з описів на сторонні сайти, групами за сайтом.', 'site-hosts');
 
-  // Логи вбудовуються в сторінку готовими таблицями (lib/runlog.js): map.html
+  // Логи вбудовуються в сторінку готовими таблицями (lib/runlog.js): lastmap.html
   // статична, підвантажити файл за запитом нема звідки. Свіжий прогін зверху й
   // розгорнутий, старі — згорнуті <details>. scrape.jsonl і map.jsonl ростуть з
   // кожним прогоном; поки це десятки КБ, але якщо дійдуть до сотень — варто
@@ -1359,7 +1359,7 @@ ${faviconLinks()}
   .crumb-lines .path-label { display: inline-block; min-width: 68px; font-weight: 600; color: var(--text-main); }
 
   /* Таблиця прогонів у панелі «Лог скрапінгу» (lib/runlog.js). Стилі тут, а не
-     в map-common.css: ця панель є лише на map.html. */
+     в map-common.css: ця панель є лише на lastmap.html. */
   .rl-wrap { display: flex; flex-direction: column; gap: 10px; }
   .rl-run { border: 1px solid var(--border-color); border-radius: 6px; background: var(--bg-white); overflow: hidden; }
   .rl-run > summary { cursor: pointer; padding: 8px 12px; font-size: 0.78rem; color: var(--text-main);
@@ -1535,14 +1535,15 @@ initDescriptions();
 </body>
 </html>
 `;
-  fs.writeFileSync(path.join(DIR, "map.html"), html, "utf-8");
+  fs.writeFileSync(path.join(DIR, "lastmap.html"), html, "utf-8");
 
   // На GitHub Pages публікується сама тека output/site/, тож index.html поруч із
-  // map.html потрібен, щоб корінь https://map.cncprom.pp.ua/ вів на мапу, а не
-  // давав 404. Переадресації зі старих адрес з /site/ (до 22.09.2026) прибрано
+  // lastmap.html потрібен, щоб корінь https://map.cncprom.pp.ua/ не давав 404.
+  // Переадресації зі старих адрес з /site/ (до 22.09.2026) прибрано
   // 26.09.2026 на прохання користувача.
-  // Корінь сайту веде на «Було й стало», не на мапу (користувач 24.12.2026) → HISTORY.md п. 79.
-  writeRedirect(path.join(DIR, 'index.html'), 'change.html', 'Було й стало: cncprom.ua');
+  // Корінь сайту й колишня адреса мапи map.html ведуть на «Було й стало» (користувач
+  // 24.12.2026); сама мапа тепер lastmap.html → HISTORY.md п. 79, 80.
+  for (const f of ['index.html', 'map.html']) writeRedirect(path.join(DIR, f), 'change.html', 'Було й стало: cncprom.ua');
 
   // Готові сторінки й файли, які не будуються з даних скрапера (тека static/ в
   // репозиторії: банери CNCPROM_bot, користувач 02.10.2026), — у корінь сайту як є.
@@ -1569,7 +1570,7 @@ ${faviconLinks()}</head>
 
 // ==================== ГОЛОВНА ЛОГІКА ====================
 // async лише заради запису xlsx: exceljs пише через Promise, а кнопка на
-// map.html не має з'являтись раніше за файл, на який вона веде.
+// lastmap.html не має з'являтись раніше за файл, на який вона веде.
 (async () => {
   const categories = readCategoryList();
 
@@ -1643,12 +1644,12 @@ ${faviconLinks()}</head>
     logError(`media-report.json не записано: ${err.message}`);
   }
 
-  // Експорт мапи категорій (без товарів) — кнопка "Експорт" на map.html.
+  // Експорт мапи категорій (без товарів) — кнопка "Експорт" на lastmap.html.
   // Помилка тут не валить прогін: xlsx це зручність, а не результат, і нічний
   // конвеєр не має падати через неї. Кнопка з'являється лише коли файл
   // справді записався — інакше вона вела б у 404.
   let xlsxReady = false;
-  // Дата в імені файла — дата ДАНИХ, та сама, що в шапці map.html.
+  // Дата в імені файла — дата ДАНИХ, та сама, що в шапці lastmap.html.
   const dataStamp = newestScrapedAt(entries);
   if (dataStamp) {
     XLSX_DATE = dataStamp.slice(0, 10);
@@ -1679,7 +1680,7 @@ ${faviconLinks()}</head>
 
   const notOk = entries.filter(e => e.status !== 'ok').length;
   if (renderFailures > 0) {
-    console.error(`УВАГА: категорій із помилкою рендеру: ${renderFailures} — у map.html вони позначені ⚠️.`);
+    console.error(`УВАГА: категорій із помилкою рендеру: ${renderFailures} — у lastmap.html вони позначені ⚠️.`);
   }
   // build-finish пишеться ДО того, як map.jsonl читається у сторінку: інакше
   // «Лог збірки» показував би цю збірку незавершеною — завершення з'являлось аж
@@ -1688,7 +1689,7 @@ ${faviconLinks()}</head>
   // впаде — нижче дописується запис error, тож лог не бреше.
   logEvt('build-finish', {
     total: categories.length, ok: categories.length - notOk, errors: buildErrors,
-    // Склад недобудованих — для колонки «Статус», ті самі три стани, що в таблиці map.html.
+    // Склад недобудованих — для колонки «Статус», ті самі три стани, що в таблиці lastmap.html.
     stale: entries.filter(e => e.status === 'stale').length,
     noData: entries.filter(e => e.status === 'not_scraped').length,
     sec: Math.max(1, Math.round((Date.now() - BUILD_T0) / 1000))
@@ -1699,11 +1700,11 @@ ${faviconLinks()}</head>
   try {
     buildIndexPage(entries, scrapeLogContent, mapLogContent, xlsxReady, mediaStats);
   } catch (err) {
-    console.error(`ПОМИЛКА: map.html не збережено — ${err.message}`);
-    logError(`map.html не збережено: ${err.message}`);
+    console.error(`ПОМИЛКА: lastmap.html не збережено — ${err.message}`);
+    logError(`lastmap.html не збережено: ${err.message}`);
     throw err;
   }
-  console.log(`\nІндекс збережено: map.html (${entries.length} категорій).`);
+  console.log(`\nІндекс збережено: lastmap.html (${entries.length} категорій).`);
   // Свідомо БЕЗ ненульового коду виходу: часткова невдача не має валити крок
   // «Етап 2 — згенерувати мапи + індекс» у deploy-pages.yml, бо разом з ним
   // зник би весь нічний результат (знімок, сторінка змін, деплой) через одну

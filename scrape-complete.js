@@ -54,7 +54,7 @@ const OUTPUT_CATALOG = path.join(OUTPUT_DIR, `${START_CATEGORY_ID}_catalog.json`
 const OUTPUT_FAILED = path.join(OUTPUT_DIR, `${START_CATEGORY_ID}_failed_urls.json`);
 // Помилки цього прогону — ті самі, що записи error у scrape.jsonl, але окремо по
 // категорії й повним текстом з адресою: з них build-maps.js складає панель
-// «Помилки» на map.html.
+// «Помилки» на lastmap.html.
 const OUTPUT_ERRORS = path.join(OUTPUT_DIR, `${START_CATEGORY_ID}_errors.json`);
 
 // Трекери й аналітика ріжуться на додачу до типів ресурсів з lib/browser.js. Дві останні
@@ -84,7 +84,7 @@ const LOG_FILE = path.join(OUTPUT_DIR, "scrape.jsonl");
 const RUN_ID = process.env.SCRAPE_RUN_ID || new Date().toISOString();
 const logEvt = (ev, fields) => logEvent(LOG_FILE, ev, Object.assign({ run: RUN_ID }, fields));
 const runErrors = [];
-// text — повний рядок для <id>_errors.json (панель «Помилки» на map.html, там адреса
+// text — повний рядок для <id>_errors.json (панель «Помилки» на lastmap.html, там адреса
 // корисна). extra — те, що йде в scrape.jsonl замість тексту: msg без адреси й items
 // [{name, url}] — з них таблиця прогону робить посилання з назвою товару.
 function logError(text, extra) {
@@ -794,7 +794,7 @@ function buildCategoryStats(node, allRows, depth = 0, out = []) {
     process.exitCode = fatalErr instanceof RateLimitError ? RATE_LIMIT_EXIT : 1;
   } finally {
     // Пишеться в обох випадках (успіх і ПЕРЕРВАНО) — фатальна помилка теж має
-    // бути видною на map.html. Порожній список видаляє файл від минулого
+    // бути видною на lastmap.html. Порожній список видаляє файл від минулого
     // прогону, як і <id>_failed_urls.json поруч.
     try {
       if (runErrors.length > 0) fs.writeFileSync(OUTPUT_ERRORS, JSON.stringify(runErrors, null, 2), "utf-8");

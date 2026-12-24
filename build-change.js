@@ -1,4 +1,4 @@
-// build-change.js: change.html: числа меню map.html на початку й тепер (HISTORY.md п. 77).
+// build-change.js: change.html: числа меню lastmap.html на початку й тепер (HISTORY.md п. 77).
 //
 //   node build-change.js                    сторінка з output/site і change-baseline.json
 //   node build-change.js --baseline <тека>  записати change-baseline.json з іншої збірки сайту
@@ -165,7 +165,7 @@ ${g.items.map(it => '        ' + rowHtml(it, was.items[it.key], now.items[it.key
     </table>
     <p style="margin-top:14px">Запис зникає зі списку, коли магазин його виправив або прибрав разом з описом чи товаром, або коли картинка чи сторінка знову відкрилась.</p>
   </main>
-  <!-- «Мапа сайту» веде не на map.html, а до повідомлення (користувач 24.12.2026) → HISTORY.md п. 79 -->
+  <!-- «Мапа сайту» веде не на lastmap.html, а до повідомлення (користувач 24.12.2026) → HISTORY.md п. 79 -->
   <div class="help-overlay" id="closed-overlay" role="dialog" aria-modal="true" aria-labelledby="closed-title">
     <div class="help-panel closed-panel">
       <div class="help-panel-head">

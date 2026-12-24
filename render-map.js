@@ -15,7 +15,7 @@
 // проєкту): <ID>_map.html + спільні map-common.css/map-common.js (стилі й
 // клієнтський додаток, однакові для будь-якої категорії — пишуться/
 // перезаписуються при кожному запуску) + <ID>_map.summary.json (короткий
-// підсумок для індексної build-maps.js/map.html). Відкривається прямо з
+// підсумок для індексної build-maps.js/lastmap.html). Відкривається прямо з
 // диска подвійним кліком у браузері, але вже НЕ одним самодостатнім файлом —
 // map-common.css/.js мають лежати поруч у тій самій теці.
 
@@ -309,7 +309,7 @@ a:hover { text-decoration: underline; }
   height: 44px; background: var(--bg-header); border-bottom: 1px solid var(--border-color);
   display: flex; align-items: center; justify-content: space-between; padding: 0 16px; z-index: 10;
   /* sticky, не static — на <id>_map.html не помітно різниці (там сторінка сама
-     не скролиться, лише .main-content всередині), але на map.html build-maps.js
+     не скролиться, лише .main-content всередині), але на lastmap.html build-maps.js
      навмисно вмикає звичайний скрол усього документа (html, body { overflow: visible }),
      тож без sticky цей хедер їхав би разом з довгою таблицею категорій. */
   position: sticky; top: 0;
@@ -458,7 +458,7 @@ mark.search-highlight { background: rgba(250, 204, 21, 0.4); color: inherit; bor
 .simple-table .col-site { width: 72px; text-align: center; white-space: normal; }
 .col-avail { width: 150px; text-align: center; }
 
-/* Результати пошуку (initSiteSearch на map.html, buildResultsSection на мапі
+/* Результати пошуку (initSiteSearch на lastmap.html, buildResultsSection на мапі
    розділу): ширини у %, щоб пропорції трималися за будь-якої ширини вікна.
    Категорії — найбільше місця (довгі назви з бейджами інакше розтягувались на
    кілька рядків), № / Код / Наявність — вузькі, назва товару бере решту (~40%).
@@ -662,11 +662,11 @@ th.th-sort.active .sort-arrow { opacity: 1; color: var(--text-link); }
 .orphan-cat-list { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
 
 /* Панель-дерево ("Товари поза категоріями" тут і вона ж плюс розбіжності
-   звірки на map.html): заголовок групи — категорія 1 рівня, під ним вузли з
+   звірки на lastmap.html): заголовок групи — категорія 1 рівня, під ним вузли з
    відступом за рівнем (margin-left ставиться інлайном при генерації).
    Приглушена ланка (.dim) — вузол без власних товарів, доданий лише щоб
    дерево не мало розривів; око має чіплятись за рядки, заради яких панель
-   і відкривали. Ті самі класи використовує map.html (build-maps.js), яка лінкує
+   і відкривали. Ті самі класи використовує lastmap.html (build-maps.js), яка лінкує
    цей же файл, — вигляд обох панелей описаний один раз. */
 .orphan-group-list { display: flex; flex-direction: column; gap: 14px; }
 .orphan-group-head { display: inline-flex; align-items: center; gap: 4px; font-size: 0.82rem; font-weight: 600; color: var(--text-link); text-decoration: none; }
@@ -695,7 +695,7 @@ th.th-sort.active .sort-arrow { opacity: 1; color: var(--text-link); }
 button.hdr-stamp[data-tip] { cursor: help; }
 #custom-tooltip {
   /* 510, не 300: при 300 речення-рядок підказок «Немає в наявності» й «В наявності»
-     на map.html ламались на два (користувач 27.09.2026: «в один рядок»); 510 вміщує
+     на lastmap.html ламались на два (користувач 27.09.2026: «в один рядок»); 510 вміщує
      всі речення, розділені "\n", довгі абзаци переносяться як і раніше. */
   position: fixed; z-index: 200; max-width: 510px; box-sizing: border-box;
   background: var(--text-main); color: var(--bg-white);
@@ -783,7 +783,7 @@ button.hdr-stamp[data-tip] { cursor: help; }
      читаються як один блок, тож крок задає лише line-height. */
   .narrow-guard-box p { margin-bottom: 0; }
   .narrow-guard-box b { color: var(--text-main); font-weight: 600; font-family: var(--font-mono); }
-  /* html body, а не просто body: і map.html, і сторінка змін перевизначають
+  /* html body, а не просто body: і lastmap.html, і сторінка змін перевизначають
      «html, body { overflow: visible }» у своїх стилях після цього файла,
      а за рівної специфічності виграє той, хто нижче. */
   html body { overflow: hidden; }
@@ -890,8 +890,8 @@ function initHelpWindow() {
   });
 }
 
-// ==================== ПЕРЕМИКАЧ ТЕМИ (спільний для <id>_map.html і map.html) ====================
-// Top-level, а не всередині initCatalogMap: потрібна й на map.html та сторінці
+// ==================== ПЕРЕМИКАЧ ТЕМИ (спільний для <id>_map.html і lastmap.html) ====================
+// Top-level, а не всередині initCatalogMap: потрібна й на lastmap.html та сторінці
 // змін, які не мають CATALOG_DATA і initCatalogMap не викликають. Самодостатня:
 // шукає #btn-theme-toggle сама, застосовує збережену/системну тему одразу при
 // виклику й навішує обробник кліку.
@@ -915,9 +915,9 @@ function initThemeToggle() {
   });
 }
 
-// ==================== МОДАЛЬНА ПАНЕЛЬ (спільна для <id>_map.html і map.html) ====================
+// ==================== МОДАЛЬНА ПАНЕЛЬ (спільна для <id>_map.html і lastmap.html) ====================
 // Відкриття/закриття кнопкою, кліком поза панеллю, Esc — для всіх модальних
-// панелей: Довідка, вікно «Опис», логи й списки меню на map.html.
+// панелей: Довідка, вікно «Опис», логи й списки меню на lastmap.html.
 // Кнопка-відкривач необов'язкова (null): панелі, які відкриває пункт меню
 // (initSideMenu у build-maps.js), реєструються лише заради закриття. Top-level з тієї ж
 // причини, що й initThemeToggle.
@@ -934,7 +934,7 @@ function setupModalOverlay(overlayId, openBtnId, closeBtnId) {
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && overlay.classList.contains('open')) close(); });
 }
 
-// ==================== ОПИС ТОВАРУ (спільний для <id>_map.html і map.html) ====================
+// ==================== ОПИС ТОВАРУ (спільний для <id>_map.html і lastmap.html) ====================
 // Вікно на 90% ширини (вибір користувача 30.09.2026); p.desc — id файлу desc/<id>.json (build-maps.js).
 // Назва товару відкриває вікно «Опис» (користувач 18.10.2026: кнопки «Опис» там, де є перехід на
 // сайт, прибрано). href лишається адресою на сайті: Ctrl/Shift-клік чи середня кнопка — на cncprom.ua.
@@ -1120,7 +1120,7 @@ function descFillHtml(slot, html) {
 
 // Одне вікно на сторінку; клік по будь-якій кнопці «Опис» (делеговано: таблиці
 // перемальовуються) завантажує desc/<id>.json і показує його. Закриття ✕, Esc і
-// клік поза вікном — setupModalOverlay. Top-level: потрібне й map.html.
+// клік поза вікном — setupModalOverlay. Top-level: потрібне й lastmap.html.
 // «📄 Опис» на картці супутнього товару відкриває той товар у цьому ж
 // вікні, «← Назад» повертає на ту саму вкладку й місце (стек скидається, коли вікно відкривають заново).
 // Фото на весь екран — свій шар поверх вікна: Esc і клік поза фото закривають лише
@@ -1288,14 +1288,14 @@ function initDescriptions(opts) {
   });
 }
 
-// ==================== ПІДКАЗКИ (спільні для <id>_map.html і map.html) ====================
+// ==================== ПІДКАЗКИ (спільні для <id>_map.html і lastmap.html) ====================
 // Гарні підказки замість нативного title (той не переноситься й губиться на
 // довгому тексті). Один спільний елемент на сторінку, position: fixed за
 // координатами наведеного елемента, а не CSS ::after: absolute всередині
 // .table-wrap/.main-content (overflow-y: auto) обрізало б підказку. Слухачі
 // делеговані на document — працюють і для розмітки, доданої пізніше через
-// innerHTML. Top-level, бо map.html має власні data-tip, але не викликає
-// initCatalogMap: поки функція жила там, на map.html працював лише
+// innerHTML. Top-level, бо lastmap.html має власні data-tip, але не викликає
+// initCatalogMap: поки функція жила там, на lastmap.html працював лише
 // cursor: help, а самої підказки не було.
 function setupTooltips() {
   var tipEl = document.createElement('div');
@@ -1343,13 +1343,13 @@ function setupTooltips() {
   document.addEventListener('scroll', hide, true);
 }
 
-// ==================== ПОШУК (спільний алгоритм для <id>_map.html і map.html) ====================
+// ==================== ПОШУК (спільний алгоритм для <id>_map.html і lastmap.html) ====================
 // Один алгоритм збігу й підсвітки для обох пошуків: функції нижче не знають ні
 // про категорії, ні про вузли — лише масиви записів і списки полів. Мапа розділу
-// шукає по name/code/nodeName (allProductsList), map.html — по
+// шукає по name/code/nodeName (allProductsList), lastmap.html — по
 // name/code/categoryName (search-index.json). Різниться лише те, що робить клік
 // по категорії, і це свідомо лишається окремим на кожній сторінці. Top-level,
-// бо map.html не викликає initCatalogMap.
+// бо lastmap.html не викликає initCatalogMap.
 //
 // Що вміє (HISTORY.md, п. 29):
 //   - слова запиту — у будь-якому порядку, кожне має знайтись хоч в одному полі;
@@ -1934,7 +1934,7 @@ function descResultsHtml(desc, q, byId, sortMode) {
   return html;
 }
 
-// ==================== САЙТОВИЙ ПОШУК (лише map.html) ====================
+// ==================== САЙТОВИЙ ПОШУК (лише lastmap.html) ====================
 // Екранування значення, що йде в АТРИБУТ (href). Окрема функція, а не
 // escapeHtml: у initSiteSearch власний escapeHtml зроблений через
 // textContent → innerHTML, а він НЕ екранує подвійні лапки, тобто для href
@@ -1950,7 +1950,7 @@ function escapeAttr(value) {
 // Самодостатня: сама шукає #search-input/#btn-clear-search/#index-content/
 // #search-results. search-index.json (пише build-maps.js) підвантажується
 // fetch-ем лише при першому реальному пошуку, а не вбудовується в сторінку, щоб
-// map.html лишалась легкою. Шукаються лише товари: назва, код, категорія як текст.
+// lastmap.html лишалась легкою. Шукаються лише товари: назва, код, категорія як текст.
 function initSiteSearch() {
   var input = document.getElementById('search-input');
   var btnClear = document.getElementById('btn-clear-search');
@@ -2216,7 +2216,7 @@ function initCatalogMap(CATALOG_DATA) {
     var siteLink = document.getElementById('cat-site-link');
 
     var path = getPath(node);
-    bc.innerHTML = '<a href="map.html" class="crumb-link">Мапа</a>' +
+    bc.innerHTML = '<a href="lastmap.html" class="crumb-link">Мапа</a>' +
       path.map(function (p, idx) {
         return '<span class="sep">/</span><span class="' + (idx === path.length - 1 ? 'crumb-current' : 'crumb-link') + '" data-id="' + p.id + '">' + escapeHtml(p.name) + '</span>';
       }).join('');
@@ -2417,13 +2417,13 @@ function initCatalogMap(CATALOG_DATA) {
     }
   }
 
-  // ── ПОШУК (filterProducts/highlightMatch — спільні з map.html, див. їх власний
+  // ── ПОШУК (filterProducts/highlightMatch — спільні з lastmap.html, див. їх власний
   // блок вище в цьому файлі) ──
   // Пошук у категорії свідомо охоплює й увесь сайт, не лише цю категорію
   // (за проханням користувача, 2026-09-14 — раніше кожна <id>_map.html знала
   // лише про власні товари). Локальні збіги (allProductsList, вже вбудовані
   // в CATALOG_DATA) рендеряться одразу, синхронно — як і раніше, без затримки
-  // на мережу. search-index.json (той самий файл, що на map.html) підвантажується
+  // на мережу. search-index.json (той самий файл, що на lastmap.html) підвантажується
   // ЛЕНИВО й ОДИН РАЗ при першому пошуку (siteIndexData кешується в цьому ж
   // замиканні), топ-категорія query фільтрується з нього, щоб не дублювати
   // локальні результати (вони й так уже свої). Коли індекс завантажиться,
@@ -2450,7 +2450,7 @@ function initCatalogMap(CATALOG_DATA) {
   // isLocal=true — товар цієї категорії (allProductsList): клік по категорії
   // робить jump у межах цієї самої сторінки, як і раніше. isLocal=false —
   // товар з іншої категорії 1 рівня (search-index.json): клік відкриває його
-  // категорію на мапі того розділу (catHtml), як на map.html.
+  // категорію на мапі того розділу (catHtml), як на lastmap.html.
   function buildResultsSection(title, matches, query, isLocal) {
     var section = document.createElement('div');
     section.className = 'section-block';
@@ -2546,7 +2546,7 @@ function initCatalogMap(CATALOG_DATA) {
 
     var totalKnown = localMatches.length + (remoteMatches ? remoteMatches.length : 0) +
       (found.desc ? found.desc.products.length + found.desc.cats.length : 0);
-    bc.innerHTML = '<a href="map.html" class="crumb-link">Мапа</a> <span class="sep">/</span> <span class="crumb-current">Результати пошуку</span>';
+    bc.innerHTML = '<a href="lastmap.html" class="crumb-link">Мапа</a> <span class="sep">/</span> <span class="crumb-current">Результати пошуку</span>';
     heading.textContent = 'Пошук за запитом «' + query + '»';
     badge.textContent = totalKnown + ' знайдено' + (
       siteIndexFailed ? ' (у цій категорії; решту сайту перевірити не вдалося)' :
@@ -2776,7 +2776,7 @@ const infoBanner = HAS_PRODUCTS ? '' : `
 
 // «Товари поза категоріями» на мапі розділу — лише позначки «(N)» у боковому дереві.
 // Кнопку й панель у шапці прибрано 14.10.2026 разом із переходом на просту шапку
-// (рішення користувача): загальний список є в меню map.html і веде на потрібний вузол.
+// (рішення користувача): загальний список є в меню lastmap.html і веде на потрібний вузол.
 // orphan_categories у сайдкарі лишається — з нього й будується той список.
 
 const rootLevelsLabel = maxLevelSafe > 1 ? `1–${maxLevelSafe} рівні` : 'рівень 1';
@@ -2811,7 +2811,7 @@ ${helpButtonHtml('category')}
       <button id="btn-theme-toggle" class="btn-theme-toggle" data-tip="Перемкнути тему">
         <span class="theme-icon">\u{1F319}</span> <span class="theme-text">Темна</span>
       </button>
-      <a href="map.html" class="btn-theme-toggle" data-tip="Мапа всіх категорій сайту">${ICONS.map} Мапа сайту</a>
+      <a href="lastmap.html" class="btn-theme-toggle" data-tip="Мапа всіх категорій сайту">${ICONS.map} Мапа сайту</a>
     </div>
   </header>
 
@@ -2834,7 +2834,7 @@ ${narrowGuardHtml()}
 
     <main class="main-content">
       <div class="category-header" id="category-header">
-        <div class="breadcrumbs" id="breadcrumbs"><a href="map.html" class="crumb-link">Мапа</a></div>
+        <div class="breadcrumbs" id="breadcrumbs"><a href="lastmap.html" class="crumb-link">Мапа</a></div>
         <div class="title-row table-wrap" id="node-header-row">
           <table class="simple-table aligned-table"><thead><tr>
             <th class="col-n"></th>
@@ -2860,7 +2860,7 @@ ${narrowGuardHtml()}
              кількості знахідок успадковував підказку колонки «Рівень». Видимість
              #node-header-row і #search-header-row перемикають updateHeader() і
              renderSearchResultsView() — так само, як #index-content/#search-results
-             на map.html. -->
+             на lastmap.html. -->
         <div class="search-header-row" id="search-header-row" style="display:none;">
           <span id="search-heading" class="fw-cat-link"></span>
           <span id="search-found-badge" class="level-tag"></span>
@@ -2884,7 +2884,7 @@ initDescriptions();
 fs.writeFileSync(OUTPUT_HTML, html, 'utf-8');
 
 // Невеликий супутній файл з тими самими global_stats, що вбудовані в саму
-// мапу — щоб build-maps.js міг зібрати зведену таблицю для map.html (індексу
+// мапу — щоб build-maps.js міг зібрати зведену таблицю для lastmap.html (індексу
 // всіх категорій), не розпаковуючи CATALOG_DATA з готового HTML.
 fs.writeFileSync(path.join(OUTPUT_DIR, `${categoryId}_map.summary.json`), JSON.stringify({ id: categoryId, ...SUMMARY_DATA }, null, 2), 'utf-8');
 

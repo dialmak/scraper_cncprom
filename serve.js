@@ -3,7 +3,7 @@
 // file:// вони не працюють — потрібен http. Лише для локального перегляду:
 // слухає 127.0.0.1, кеш вимкнено, щоб після перебудови було видно нове.
 //
-// node serve.js [порт]   → http://127.0.0.1:8080/map.html
+// node serve.js [порт]   → http://127.0.0.1:8080/lastmap.html
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -33,5 +33,5 @@ http.createServer((req, res) => {
     res.end(data);
   });
 }).listen(PORT, '127.0.0.1', () => {
-  console.log('Сайт: http://127.0.0.1:' + PORT + '/map.html  (Ctrl+C — зупинити)');
+  console.log('Сайт: http://127.0.0.1:' + PORT + '/lastmap.html  (Ctrl+C — зупинити)');
 });

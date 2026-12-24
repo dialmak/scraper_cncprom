@@ -295,7 +295,7 @@ html, body { height: auto; overflow: visible; }
   color: var(--text-muted); font: inherit; font-size: 1.05rem; font-weight: 600; line-height: 1; cursor: pointer; }
 .pt-help-btn:hover { color: var(--text-link); background: var(--bg-hover); }
 .pt-help-btn:focus-visible { outline: 2px solid var(--border-active); outline-offset: 1px; }
-/* Пояснення — модальне вікно (.help-overlay, як панелі на map.html), а не блок над таблицею:
+/* Пояснення — модальне вікно (.help-overlay, як панелі на lastmap.html), а не блок над таблицею:
    блок, що з'являвся й зникав, зсував таблицю на 179 рядків, і браузер щоразу
    перераховував її розмітку — сторінка підвисала після кількох кліків (29.09.2026). */
 .pt-note { font-size: .85rem; line-height: 1.6; color: var(--text-main); padding-top: 14px; gap: 10px; }
@@ -373,7 +373,7 @@ ${faviconLinks()}
     <div class="header-right">
 ${helpButtonHtml('map')}
       <button id="btn-theme-toggle" class="btn-theme-toggle"><span class="theme-icon">🌙</span> <span class="theme-text">Темна</span></button>
-      <a href="map.html" class="btn-theme-toggle" data-tip="Мапа всіх категорій сайту">${ICONS.map} Мапа сайту</a>
+      <a href="lastmap.html" class="btn-theme-toggle" data-tip="Мапа всіх категорій сайту">${ICONS.map} Мапа сайту</a>
     </div>
   </header>
 ${narrowGuardHtml()}

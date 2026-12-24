@@ -6,7 +6,7 @@ name: Скрапінг та перебудова сайту
 # (rebuild-pages.yml), який викликає цей зі scrape: false.
 # Готовий output/site/ пушиться одним orphan-комітом у гілку `site`, з якої
 # GitHub Pages публікує сайт (Settings → Pages → Deploy from a branch, site /).
-# Вміст гілки — корінь сайту: /map.html, /<id>_map.html, /reports/index.html.
+# Вміст гілки — корінь сайту: /lastmap.html, /<id>_map.html, /reports/index.html.
 # У `main` output/ не потрапляє.
 #
 # Гілка `site` існує ще й для того, щоб згенеровані сторінки можна було
@@ -200,7 +200,7 @@ jobs:
         run: node platform-test.js 1022485 ${{ env.SCRAPE != 'true' && '--reuse' || '' }}
 
       - name: "Було й стало (change.html)"
-        # Числа меню map.html на 23.10.2026 і тепер (build-change.js). Збій публікації не зупиняє.
+        # Числа меню lastmap.html на 23.10.2026 і тепер (build-change.js). Збій публікації не зупиняє.
         continue-on-error: true
         run: node build-change.js
 
