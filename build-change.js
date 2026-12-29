@@ -148,6 +148,7 @@ ${faviconLinks()}
     <div class="header-left"><span class="catalog-title">cncprom.ua</span></div>
     <div class="header-center"></div>
     <div class="header-right">
+      <a href="game.html" class="btn-theme-toggle">${ICONS.game} Гра</a>
 ${helpButtonHtml('map')}
       <button id="btn-theme-toggle" class="btn-theme-toggle"><span class="theme-icon">🌙</span> <span class="theme-text">Темна</span></button>
       <button type="button" id="btn-map-closed" class="btn-theme-toggle" aria-haspopup="dialog">${ICONS.map} Мапа сайту</button>
@@ -176,7 +177,20 @@ ${g.items.map(it => '        ' + rowHtml(it, was.items[it.key], now.items[it.key
   </div>
 <script src="map-common.js${assetVer(path.join(DIR, 'map-common.js'))}"></script>
 <script>initThemeToggle(); initHelpWindow(); initNarrowGuard(); setupTooltips();
-setupModalOverlay('closed-overlay', 'btn-map-closed', 'btn-closed-close');</script>
+setupModalOverlay('closed-overlay', 'btn-map-closed', 'btn-closed-close');
+// Через 2 с після «Проєкт закрито» відкривається гра (користувач 29.12.2026 → HISTORY.md п. 81).
+// Закрите за цей час повідомлення гру скасовує.
+(function () {
+  var overlay = document.getElementById('closed-overlay'), timer;
+  document.getElementById('btn-map-closed').addEventListener('click', function () {
+    clearTimeout(timer);
+    timer = setTimeout(function () {
+      if (!overlay.classList.contains('open')) return;
+      overlay.classList.remove('open'); // щоб «Назад» із гри не повертало до відкритого вікна
+      location.href = 'game.html';
+    }, 2000);
+  });
+})();</script>
 </body>
 </html>
 `;
