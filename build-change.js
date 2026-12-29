@@ -15,7 +15,7 @@ const { assetVer, faviconLinks } = require('./lib/assets');
 const { fmtDate } = require('./lib/time');
 const { signed } = require('./lib/num');
 const { helpButtonHtml } = require('./lib/help');
-const { narrowGuardHtml } = require('./lib/notice');
+const { narrowGuardHtml, narrowGameScript } = require('./lib/notice');
 
 const DIR = path.join(__dirname, 'output', 'site');
 const BASELINE = path.join(__dirname, 'change-baseline.json');
@@ -114,6 +114,7 @@ function pageHtml(was, now) {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Було й стало: ${d0} і ${d1}</title>
+${narrowGameScript()}
 ${faviconLinks()}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -140,6 +141,7 @@ ${faviconLinks()}
   .closed-panel { max-width: 380px; }
   .closed-panel .help-panel-head { border-bottom: 0; padding: 22px 24px; }
   .closed-panel h3 { font-size: 1.15rem; }
+  #btn-game svg { color: var(--status-yes); }
   .ch .better { color: var(--status-yes); } .ch .worse { color: var(--status-no); }
 </style>
 </head>
@@ -148,7 +150,7 @@ ${faviconLinks()}
     <div class="header-left"><span class="catalog-title">cncprom.ua</span></div>
     <div class="header-center"></div>
     <div class="header-right">
-      <a href="game.html" class="btn-theme-toggle">${ICONS.game} Гра</a>
+      <button type="button" id="btn-game" class="btn-theme-toggle">${ICONS.game} Гра</button>
 ${helpButtonHtml('map')}
       <button id="btn-theme-toggle" class="btn-theme-toggle"><span class="theme-icon">🌙</span> <span class="theme-text">Темна</span></button>
       <button type="button" id="btn-map-closed" class="btn-theme-toggle" aria-haspopup="dialog">${ICONS.map} Мапа сайту</button>
@@ -178,7 +180,7 @@ ${g.items.map(it => '        ' + rowHtml(it, was.items[it.key], now.items[it.key
 <script src="map-common.js${assetVer(path.join(DIR, 'map-common.js'))}"></script>
 <script>initThemeToggle(); initHelpWindow(); initNarrowGuard(); setupTooltips();
 setupModalOverlay('closed-overlay', 'btn-map-closed', 'btn-closed-close');
-// Через 2 с після «Проєкт закрито» відкривається гра (користувач 29.12.2026 → HISTORY.md п. 81).
+// Через 1,3 с після «Проєкт закрито» відкривається гра (користувач 29.12.2026 → HISTORY.md п. 81).
 // Закрите за цей час повідомлення гру скасовує.
 (function () {
   var overlay = document.getElementById('closed-overlay'), timer;
@@ -188,8 +190,9 @@ setupModalOverlay('closed-overlay', 'btn-map-closed', 'btn-closed-close');
       if (!overlay.classList.contains('open')) return;
       overlay.classList.remove('open'); // щоб «Назад» із гри не повертало до відкритого вікна
       location.href = 'game.html';
-    }, 2000);
+    }, 1300);
   });
+  document.getElementById('btn-game').addEventListener('click', function () { location.href = 'game.html'; });
 })();</script>
 </body>
 </html>

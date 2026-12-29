@@ -18,7 +18,7 @@ const { fmtDate, fmtDateTime } = require('./lib/time');
 const { hasDescription, hasCategoryDescription, descriptionJson, categoryJson, descIndex, descSearchIndex } = require('./lib/desc');
 const { collectMedia, collectLinks, knownIds, hostOf, isPromHost } = require('./lib/media');
 const { parseMany } = require('./lib/desc-parse');
-const { narrowGuardHtml } = require('./lib/notice');
+const { narrowGuardHtml, narrowGameScript } = require('./lib/notice');
 const { readCategories, filePath: categoriesFile } = require('./lib/categories');
 
 // ==================== НАЛАШТУВАННЯ ====================
@@ -262,6 +262,7 @@ function writeStub(id, name, reason) {
 <head>
 <meta charset="UTF-8">
 <title>Категорія ${id}${name ? " (" + escapeHtmlOuter(name) + ")" : ""}: немає актуальних даних</title>
+${narrowGameScript()}
 ${faviconLinks()}
 <style>
   body { font-family: system-ui, sans-serif; background:#f5f5f5; color:#333; display:flex;
@@ -1233,6 +1234,7 @@ function buildIndexPage(entries, scrapeLogContent, mapLogContent, xlsxReady, med
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Мапа сайту cncprom.ua</title>
+${narrowGameScript()}
 ${faviconLinks()}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1550,7 +1552,16 @@ initDescriptions();
   // Збій копіювання сайт не зупиняє.
   try {
     const STATIC_DIR = path.join(ROOT_DIR, 'static');
-    if (fs.existsSync(STATIC_DIR)) fs.cpSync(STATIC_DIR, DIR, { recursive: true });
+    if (fs.existsSync(STATIC_DIR)) {
+      fs.cpSync(STATIC_DIR, DIR, { recursive: true });
+      // На малих пристроях гра відкривається замість будь-якої сторінки, тож скрипт дописується
+      // і в копії готових сторінок (файли в static/ не міняються) → HISTORY п. 82.
+      for (const f of fs.readdirSync(STATIC_DIR, { recursive: true })) {
+        if (!f.endsWith('.html') || f === 'game.html') continue;
+        const out = path.join(DIR, f);
+        fs.writeFileSync(out, fs.readFileSync(out, 'utf-8').replace(/<head[^>]*>/i, m => m + narrowGameScript()), 'utf-8');
+      }
+    }
   } catch (e) { console.warn(`Теку static/ не скопійовано: ${e.message}`); }
 }
 

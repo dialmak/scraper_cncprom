@@ -26,7 +26,7 @@ const { ICONS } = require('./lib/icons');
 const { helpButtonHtml, searchHelpButtonHtml, writeLogos } = require('./lib/help');
 const { assetVer, faviconLinks } = require('./lib/assets');
 const { fmtDateTime } = require('./lib/time');
-const { narrowGuardHtml } = require('./lib/notice');
+const { narrowGuardHtml, narrowGameScript } = require('./lib/notice');
 const { hasDescription, hasCategoryDescription } = require('./lib/desc');
 
 const OUTPUT_DIR = path.join(__dirname, 'output', 'site');
@@ -2787,6 +2787,7 @@ const html = `<!DOCTYPE html>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Мапа: ${escapeHtmlOuter(CATALOG_DATA.tree.name)} (${rootLevelsLabel})</title>
+${narrowGameScript()}
 ${faviconLinks()}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
