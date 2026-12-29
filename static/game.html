@@ -111,6 +111,11 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 @media (orientation:landscape) and (max-height:315px){.short .metals p{display:none}}
 @media (orientation:portrait) and (max-height:640px){.narrow .intro .metals{display:none}}
 .go{white-space:nowrap}
+.go1{padding:5px 12px;border:0;background:none;color:var(--bone);font-size:14px;line-height:1.3;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-shadow:0 1px 3px #000}
+.go1:hover{color:var(--amber)}
+.go1[hidden]{display:none}
+.again #vp{display:none}
+.small .again .go{padding:10px 12px;font-size:13px}
 .go:hover{background:#ffd07a}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 
@@ -193,6 +198,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
         <p id="vp">Складайте кристали в суцільні ряди, і вони розсиплються.</p>
         <div class="boss"><p>Рекорд Сергія</p><b>987 654 321</b><p>Хто переб’є, отримає бонус до зарплати 100 000 грн!</p></div>
         <button class="go" id="go" type="button">Почати гру</button>
+        <button class="go1" id="go1" type="button" hidden>Почати з 1 рівня</button>
         <div class="metals">
           <p>Кожні 10 рядів верстат бере новий метал. Дійдіть до бронзи!</p>
           <ol>
@@ -286,7 +292,8 @@ const kicks=(k,a,b)=>{ if(k==='O') return [[0,0]]; const t=k==='I'?KI:KJ; return
 
 const LOCK=500, RESETS=15, DAS=165, ARR=38, CLEAR=300;
 const G={state:'idle',grid:[],p:null,bag:[],queue:[],score:0,lines:0,level:1,combo:-1,
-  best:+store.get('best')||0,fall:0,lock:0,resets:0,rows:[],ct:0};
+  best:+store.get('best')||0,top:Math.max(1,parseInt(store.get('level'))||1),base:1, // top – найвищий досягнутий рівень: з нього починається гра
+  fall:0,lock:0,resets:0,rows:[],ct:0};
 const empty=()=>Array(COLS).fill(null);
 const pull=()=>{
   while(G.queue.length<2){
@@ -345,21 +352,21 @@ function settle(snd='lock'){
 function collapse(){
   for(const y of G.rows){ G.grid.splice(y,1); G.grid.unshift(empty()); }
   G.lines+=G.rows.length; G.rows=[]; G.state='playing';
-  const l=1+(G.lines/10|0);
-  if(l>G.level){ G.level=l; sky.level(l); sfx.play('level'); say('Рівень '+l); }
+  const l=G.base+(G.lines/10|0);
+  if(l>G.level){ G.level=l; if(l>G.top){ G.top=l; store.set('level',l); } sky.level(l); sfx.play('level'); say('Рівень '+l); }
   spawn(pull());
 }
-function start(){
+function start(l=G.top){
   sfx.wake();
-  Object.assign(G,{state:'playing',grid:Array.from({length:ROWS},empty),bag:[],queue:[],score:0,lines:0,level:1,combo:-1,rows:[]});
-  fx.clear(); sky.level(1); veil(); spawn(pull());
+  Object.assign(G,{state:'playing',grid:Array.from({length:ROWS},empty),bag:[],queue:[],score:0,lines:0,level:l,base:l,combo:-1,rows:[]});
+  fx.clear(); sky.level(l); veil(); spawn(pull());
 }
 function over(){
   G.state='over'; G.p=null; G.end=performance.now(); input.reset(); sfx.play('over');
   const rec=G.score>G.best; if(rec){ G.best=G.score; store.set('best',G.score); }
   hud();
   const t=rec?`Новий рекорд: ${fmt(G.score)}.`:`Рахунок ${fmt(G.score)}, рекорд ${fmt(G.best)}.`;
-  veil('Поле заповнене',t,'Зіграти ще раз'); say('Гру завершено. '+t);
+  veil('Поле заповнене',t,G.top>1?`Ще раз з ${G.top} рівня`:'Зіграти ще раз'); say('Гру завершено. '+t);
 }
 let before='playing';
 function pause(){
@@ -464,8 +471,9 @@ function hud(){
 }
 const say=s=>{ $('say').textContent=s; };
 function veil(t,p,b){
-  const v=$('veil'); v.hidden=!t; v.classList.remove('intro');
+  const v=$('veil'); v.hidden=!t; v.classList.remove('intro','again');
   if(!t){ document.activeElement&&document.activeElement.blur(); return; }
+  $('go1').hidden=G.state!=='over'||G.top<2;
   $('vt').textContent=t; $('vt').style.fontSize='calc(var(--cell)*.86)'; $('vp').textContent=p; $('go').textContent=b; $('go').focus({preventScroll:true});
 }
 
@@ -565,11 +573,13 @@ well.addEventListener('pointerup',e=>{
 });
 well.addEventListener('pointercancel',()=>{ ges=null; });
 
-$('go').addEventListener('click',()=>{
-  if(G.state==='paused') return resume();
+if(G.top>1){ G.level=G.top; $('veil').classList.add('again'); $('go').textContent=`Почати з ${G.top} рівня`; $('go1').hidden=false; }
+const go=l=>{
   if(G.state==='over'&&performance.now()-G.end<700) return; // щоб випадковий пробіл не почав нову гру
-  start();
-});
+  start(l);
+};
+$('go').addEventListener('click',()=>G.state==='paused'?resume():go());
+$('go1').addEventListener('click',()=>go(1));
 $('pause').addEventListener('click',()=>{ pause(); if(live()) $('pause').blur(); });
 const paintSound=on=>{ $('sound').dataset.off=on?0:1; $('sound').setAttribute('aria-pressed',on); };
 $('sound').addEventListener('click',()=>{ sfx.wake(); paintSound(sfx.toggle()); if(live()) $('sound').blur(); });
