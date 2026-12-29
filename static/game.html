@@ -85,7 +85,9 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
   margin-top:6px;padding:13px 26px;border:0;cursor:pointer;
   font:600 15px/1.2 var(--display);color:#1d1405;background:var(--amber);border-radius:4px 20px 4px 20px;
 }
-.metals{display:none}
+.metals,.boss{display:none}
+.intro .boss{display:block;padding:9px 14px;font-size:14px;line-height:1.3;background:rgba(3,11,15,.72);border:1px solid var(--amber);border-radius:4px 16px 4px 16px}
+.boss b{display:block;margin:1px 0 3px;font:600 21px/1.2 var(--display);color:var(--amber);white-space:nowrap}
 .intro .metals{display:grid;gap:12px;justify-items:center;width:100%;margin-top:calc(var(--cell)*.5)}
 .metals ol{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;width:100%;max-width:340px;padding:0;list-style:none;font-size:12px;color:var(--muted)}
 .metals li::before{content:"";display:block;height:14px;margin-bottom:5px;border-radius:3px 8px 3px 8px;
@@ -93,10 +95,21 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .small .metals li{font-size:0}
 .small .metals p{font-size:13px;line-height:1.3}
 .small .intro{padding-top:calc(var(--cell)*1.6);gap:9px}
+.small .intro #vp{font-size:13px;line-height:1.3}
+.small .intro .boss{padding:6px 10px;font-size:12px}
+.small .boss b{font-size:17px}
+.small .intro .go{margin-top:0;padding:10px 20px;font-size:14px}
+.small .intro .metals{margin-top:0;gap:7px}
 .short .intro{padding:14px 10px 0;gap:7px}
 .short .intro #vp{font-size:13px;line-height:1.3}
 .short .intro .go{padding:9px 16px;font-size:13px;margin-top:2px}
 .short .intro .metals{gap:8px;margin-top:4px}
+.short .intro #vp{display:none}
+.short .boss p:first-child,.short .boss b{display:inline}
+.short .boss b{margin-left:6px}
+.short .intro p{max-width:none}
+@media (orientation:landscape) and (max-height:315px){.short .metals p{display:none}}
+@media (orientation:portrait) and (max-height:640px){.narrow .intro .metals{display:none}}
 .go{white-space:nowrap}
 .go:hover{background:#ffd07a}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -178,6 +191,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
       <div class="veil intro" id="veil">
         <h1 id="vt">CNCTETRIS</h1>
         <p id="vp">Складайте кристали в суцільні ряди, і вони розсиплються.</p>
+        <div class="boss"><p>Рекорд Сергія</p><b>987 654 321</b><p>Хто переб’є, отримає бонус до зарплати 100 000 грн!</p></div>
         <button class="go" id="go" type="button">Почати гру</button>
         <div class="metals">
           <p>Кожні 10 рядів верстат бере новий метал. Дійдіть до бронзи!</p>
