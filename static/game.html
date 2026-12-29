@@ -119,6 +119,39 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .go:hover{background:#ffd07a}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 
+/* Заставка «Рівень пройдено» */
+.lvl{position:absolute;inset:0;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+  padding:12px;text-align:center;background:rgba(3,11,15,.8);border-radius:2px;animation:lvl-in .25s ease-out}
+.lvl[hidden]{display:none}
+.lvl>*{position:relative}
+.lvl .rays{position:absolute;left:50%;top:50%;width:calc(var(--cell)*30);height:calc(var(--cell)*30);margin:calc(var(--cell)*-15) 0 0 calc(var(--cell)*-15);opacity:.3;
+  background:repeating-conic-gradient(var(--m) 0 7deg,transparent 7deg 20deg);
+  -webkit-mask:radial-gradient(#000,transparent 62%);mask:radial-gradient(#000,transparent 62%);animation:lvl-spin 24s linear infinite}
+.lvl .medal{display:grid;place-items:center;width:calc(var(--cell)*4.4);height:calc(var(--cell)*4.4);
+  clip-path:polygon(50% 0,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%);
+  background:linear-gradient(115deg,color-mix(in srgb,var(--m) 50%,#000),var(--m) 34%,color-mix(in srgb,var(--m) 30%,#fff) 50%,var(--m) 64%,color-mix(in srgb,var(--m) 45%,#000));
+  animation:lvl-pop .6s cubic-bezier(.2,1.7,.4,1) both}
+.lvl .medal b{display:grid;place-items:center;width:84%;height:84%;clip-path:inherit;background:#07161c;color:var(--m);font:700 calc(var(--cell)*1.7)/1 var(--display)}
+.lvl h2{font:600 calc(var(--cell)*.8)/1.15 var(--display);letter-spacing:-.02em}
+.lvl p{max-width:26ch;text-wrap:balance}
+.lvl .metal{color:var(--m);font-weight:600}
+.lvl .go{overflow:hidden;margin-top:4px}
+.lvl .go::after{content:"";position:absolute;left:0;bottom:0;height:4px;width:100%;background:#1d1405;opacity:.55;transform-origin:left;animation:lvl-bar var(--t) linear both}
+.lvl i{position:absolute;left:50%;top:38%;width:calc(var(--cell)*.42);height:calc(var(--cell)*.62);background:linear-gradient(120deg,#fff8,transparent 45%),var(--c);
+  clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);animation:lvl-fly 1.9s cubic-bezier(.15,.7,.5,1) both}
+.short .lvl{gap:6px;padding:6px}
+.short .lvl .medal{width:calc(var(--cell)*3.2);height:calc(var(--cell)*3.2)}
+.short .lvl .medal b{font-size:calc(var(--cell)*1.25)}
+.short .lvl p{max-width:none}
+.short .lvl .go{padding:9px 18px;font-size:14px}
+.small .lvl p{font-size:14px;line-height:1.3}
+@keyframes lvl-in{from{opacity:0}}
+@keyframes lvl-spin{to{transform:rotate(1turn)}}
+@keyframes lvl-pop{from{transform:scale(0) rotate(-90deg)}}
+@keyframes lvl-bar{from{transform:scaleX(0)}}
+@keyframes lvl-fly{from{transform:translate(-50%,-50%) scale(.2)}70%{opacity:1}to{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) rotate(var(--r));opacity:0}}
+@media (prefers-reduced-motion:reduce){.lvl,.lvl *{animation:none!important}.lvl i{display:none}.lvl .go::after{display:none}}
+
 .pad{display:none}
 .pad button{border-radius:14px;height:60px;flex:1}
 .pad button:active,.pad button.down{background:rgba(241,231,211,.3)}
@@ -205,6 +238,14 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
             <li style="--m:#cfd4d8">алюміній</li><li style="--m:#e0b35a">латунь</li><li style="--m:#e08c66">мідь</li><li style="--m:#7f8fe6">титан</li><li style="--m:#9fc7b0">бронза</li>
           </ol>
         </div>
+      </div>
+      <div class="lvl" id="lvl" hidden>
+        <div class="rays"></div>
+        <div class="medal"><b id="lvn"></b></div>
+        <h2 id="lvt"></h2>
+        <p class="metal" id="lvm"></p>
+        <p id="lvp"></p>
+        <button class="go" id="lvgo" type="button" tabindex="-1">Грати далі</button>
       </div>
     </div>
 
@@ -349,12 +390,33 @@ function settle(snd='lock'){
   if(n===4) sky.burst();
   hud();
 }
+// Заставка нового рівня: гра стоїть, далі йде сама через LVL_MS або за кнопкою, Enter чи пробілом
+const METALS=[['алюміній','#cfd4d8'],['латунь','#e0b35a'],['мідь','#e08c66'],['титан','#7f8fe6'],['бронза','#9fc7b0']], LVL_MS=4000, LVL_MIN=700;
+function levelUp(l,fresh){
+  const [name,m]=METALS[(l-1)%METALS.length], v=$('lvl'), cols=Object.values(COLOR);
+  G.state='levelup'; G.lt=0; input.reset(); sky.burst();
+  v.style.setProperty('--m',m); v.style.setProperty('--t',LVL_MS+'ms');
+  $('lvn').textContent=l; $('lvt').textContent=`Рівень ${l-1} пройдено!`;
+  $('lvm').textContent=l===METALS.length?'Ви дійшли до бронзи!':'Новий метал: '+name;
+  $('lvp').textContent=fresh?`Надалі гра починатиметься з ${l} рівня.`:''; $('lvp').hidden=!fresh;
+  v.querySelectorAll('i').forEach(e=>e.remove());
+  if(!calm.matches) for(let i=0;i<34;i++){
+    const e=document.createElement('i'), a=i/34*6.283+Math.random()*.3, d=C*(4+Math.random()*7);
+    e.style.cssText=`--c:${i%3?cols[i%cols.length]:m};--x:${Math.cos(a)*d|0}px;--y:${Math.sin(a)*d+C*2|0}px;--r:${Math.random()*900-450|0}deg;animation-delay:${Math.random()*.25}s`;
+    v.insertBefore(e,v.children[1]);
+  }
+  v.hidden=false; say($('lvt').textContent+' '+$('lvm').textContent+'. '+$('lvp').textContent);
+}
+function levelGo(){ if(G.state==='levelup'&&G.lt>=LVL_MIN){ $('lvl').hidden=true; G.state='playing'; } }
+
 function collapse(){
+  let up=0, fresh=false;
   for(const y of G.rows){ G.grid.splice(y,1); G.grid.unshift(empty()); }
   G.lines+=G.rows.length; G.rows=[]; G.state='playing';
   const l=G.base+(G.lines/10|0);
-  if(l>G.level){ G.level=l; if(l>G.top){ G.top=l; store.set('level',l); } sky.level(l); sfx.play('level'); say('Рівень '+l); }
+  if(l>G.level){ G.level=l; if(l>G.top){ G.top=l; fresh=true; store.set('level',l); } sky.level(l); sfx.play('level'); up=l; }
   spawn(pull());
+  if(up&&G.state==='playing') levelUp(up,fresh);
 }
 function start(l=G.top){
   sfx.wake();
@@ -370,7 +432,7 @@ function over(){
 }
 let before='playing';
 function pause(){
-  if(G.state==='playing'||G.state==='clearing'){ before=G.state; G.state='paused'; input.reset(); veil('Пауза','Кристали зачекають.','Продовжити'); }
+  if(G.state==='playing'||G.state==='clearing'||G.state==='levelup'){ before=G.state==='levelup'?'playing':G.state; $('lvl').hidden=true; G.state='paused'; input.reset(); veil('Пауза','Кристали зачекають.','Продовжити'); }
   else if(G.state==='paused') resume();
 }
 function resume(){ sfx.wake(); G.state=before; veil(); }
@@ -493,7 +555,7 @@ function reshape(c,r){
   G.grid=g; fx.clear(); input.reset();
   if(G.state==='over') return;
   spawn(G.p?G.p.k:pull());
-  if(G.state==='playing') pause();
+  if(G.state==='playing'||G.state==='levelup') pause();
 }
 
 function layout(){
@@ -545,6 +607,7 @@ addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey) return;
   if(e.code==='KeyM'&&!e.repeat) return $('sound').click();
   if((e.code==='KeyP'||e.code==='Escape')&&!e.repeat) return pause();
+  if(G.state==='levelup'&&(e.code==='Space'||e.code==='Enter')){ e.preventDefault(); if(!e.repeat) levelGo(); return; }
   const a=KEYS[e.code]; if(!a||!live()) return;
   e.preventDefault(); if(!e.repeat) input.press(a);
 });
@@ -579,13 +642,14 @@ const go=l=>{
   start(l);
 };
 $('go').addEventListener('click',()=>G.state==='paused'?resume():go());
+$('lvgo').addEventListener('click',levelGo);
 $('go1').addEventListener('click',()=>go(1));
 $('pause').addEventListener('click',()=>{ pause(); if(live()) $('pause').blur(); });
 const paintSound=on=>{ $('sound').dataset.off=on?0:1; $('sound').setAttribute('aria-pressed',on); };
 $('sound').addEventListener('click',()=>{ sfx.wake(); paintSound(sfx.toggle()); if(live()) $('sound').blur(); });
 paintSound(sfx.on);
-document.addEventListener('visibilitychange',()=>{ if(document.hidden&&live()) pause(); });
-addEventListener('blur',()=>{ if(live()) pause(); });
+document.addEventListener('visibilitychange',()=>{ if(document.hidden&&(live()||G.state==='levelup')) pause(); });
+addEventListener('blur',()=>{ if(live()||G.state==='levelup') pause(); });
 addEventListener('resize',layout);
 
 /* ───────────── Головний цикл ───────────── */
@@ -594,6 +658,7 @@ function tick(now){
   requestAnimationFrame(tick);
   const ms=Math.min(100,now-prev); prev=now;
   if(G.state==='clearing'){ G.ct+=ms; if(G.ct>=CLEAR) collapse(); }
+  else if(G.state==='levelup'){ G.lt+=ms; if(G.lt>=LVL_MS) levelGo(); }
   else if(G.state==='playing'){
     input.tick(ms);
     G.fall+=ms; let s=secs();
